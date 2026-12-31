@@ -238,9 +238,8 @@ export function lantern(n, x, y, z, s = 1, c = 0xffb352) {
   g.box(0, -0.652, 0, 0.081, 0.312, 0.082, scarlet);
   return g;
 }
-export function shutterClock(n, x, y, z, s = 1, mechanical = false) {
-  const g = n.node(x, y, z, s);
-  disc(g, 0, 0, 0, 1, 0.22, plum, 0.24, 38);
+// Both sides of the midnight transition use the same bezel and ticks.
+export function clockRim(g, mechanical) {
   ring(g, 0, 0, 0.133, 1, 0.106, 0.341, brass, 0.35);
   ring(g, 0, 0, 0.322, 0.992, 0.034, 0.083, honey, 0.94);
   ring(g, 0, 0, 0.172, 0.766, 0.015, 0.041, gold, 0.741);
@@ -262,6 +261,11 @@ export function shutterClock(n, x, y, z, s = 1, mechanical = false) {
     );
     if (mechanical && b) g.box(sin(a) * 1.049, cos(a) * 1.049, -0.06, 0.116, 0.183, 0.14, brass, 0, 0, -a, 0.673);
   }
+}
+export function shutterClock(n, x, y, z, s = 1, mechanical = false) {
+  const g = n.node(x, y, z, s);
+  disc(g, 0, 0, 0, 1, 0.22, plum, 0.24, 38);
+  clockRim(g, mechanical);
   if (mechanical) {
     for (let j = 0; j < 12; j++) {
       const a = (j * TAU) / 12;

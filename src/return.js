@@ -259,7 +259,7 @@ export function embrace(w) {
 export function bows(w) {
   stage(w, false);
   const master = steward(w, 0, 0, -2.851, 1.274);
-  const pair = duo(w, 0, 0.079, 3.491, 1.017, 4.857);
+  const pair = duo(w, 0, 0.079, 3.491, 1.017, w.cue === 'ovation' ? 7.939 : 4.857);
   const title = words(w, '荒诞乐园', 0, 8.342, -3.771, 2.042, {
     spacing: 1.19,
     face: ivory,
@@ -296,7 +296,10 @@ export function bows(w) {
       112
     );
   w.tick((t, p, u) => {
-    const bow = smooth(0.571, 1.195, t) * (1 - smooth(1.603, 2.457, t)),
+    const bow =
+        w.cue === 'ovation'
+          ? smooth(0.598, 1.111, t) * (1 - smooth(1.212, 2.163, t))
+          : smooth(0.571, 1.195, t) * (1 - smooth(1.603, 2.457, t)),
       curtain = smooth(2.97, 4.161, t);
     pair.set({ happy: true, wave: 0.851 * (1 - bow), nod: 0.552 * bow, lean: 0.573 * bow, squash: 0.218 * bow });
     master.g.rotation.x = 0.451 * bow;

@@ -91,7 +91,7 @@ const params = [
   '-g',
   String(fps * 2),
   ...(passThrough
-    ? ['-c:a', 'copy']
+    ? ['-c:a', 'copy', '-movie_timescale', '44100']
     : ['-af', 'apad', '-t', String(total / fps), '-c:a', 'aac', '-b:a', '256k', '-ar', '48000']),
   '-movflags',
   '+faststart',

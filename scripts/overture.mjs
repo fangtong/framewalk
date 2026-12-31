@@ -10,7 +10,8 @@ const temp = '.renders/overture/';
 mkdirSync(temp, { recursive: true });
 const ff = (args, input) =>
   execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-y', ...args], {
-    input, maxBuffer: 16 * 1024 * 1024,
+    input,
+    maxBuffer: 16 * 1024 * 1024,
   });
 const hz = 44100;
 const samples = pickupSamples - 2048;
@@ -42,32 +43,80 @@ function tap(at, pan, level, body) {
 }
 for (const [i, t] of [0.027, 0.101, 0.183, 0.267, 0.367, 0.431, 0.51, 0.582, 0.675, 0.746].entries())
   tap(t, i % 2 ? 0.12 : -0.18, noise(0.16, 0.24), 2802);
-for (const [t, x] of [[0.855, -0.27], [1.263, -0.31], [1.669, 0.17]]) tap(t, x, 0.34, 6877);
+for (const [t, x] of [
+  [0.855, -0.27],
+  [1.263, -0.31],
+  [1.669, 0.17],
+])
+  tap(t, x, 0.34, 6877);
 tap(2.075, 0.27, 0.52, 1634);
 for (const dir of [-1, 1]) {
-  let near = 0, far = 0;
-  sound(2.045 + (dir + 1) * 0.053, 0.53, dir * 0.65, (t,u) => {
+  let near = 0,
+    far = 0;
+  sound(2.045 + (dir + 1) * 0.053, 0.53, dir * 0.65, (t, u) => {
     near += (noise(-1, 1) - near) * (0.048 + 0.37 * u);
     far += (near - far) * 0.084;
     return (near - far) * 0.28 * Math.sin(Math.PI * u) ** 2;
   });
-  sound(2.879 + dir * 0.011, 0.355, dir * 0.79, (t,u) => {
+  sound(2.879 + dir * 0.011, 0.355, dir * 0.79, (t, u) => {
     near += (noise(-1, 1) - near) * (0.015 + 0.19 * u);
     return near * 0.385 * u * Math.sin(Math.PI * u);
   });
 }
-ff(['-f','f32le','-ar',String(hz),'-ac','2','-i','pipe:0','-i','assets/zt-full.m4a','-filter_complex',
-  '[1:a]atrim=start=26.456:end=29.75,asetpts=PTS-STARTPTS,volume=-2.4dB,afade=t=in:d=0.018[brass];' +
-  '[brass][0:a]amix=inputs=2:normalize=0:duration=shortest,afade=t=out:st=3.195:d=0.055,atrim=end_sample='+samples,
-  '-c:a','aac','-b:a','224k','-movie_timescale','44100',temp+'lead.m4a'],Buffer.from(stereo.buffer));
-writeFileSync(temp+'join.ffconcat',"file 'lead.m4a'\nduration "+pickup.toFixed(6)+"\nfile '../../assets/zt.m4a'\n");
-const staged = temp+'mixed.m4a';
-ff(['-f','concat','-safe','0','-i',temp+'join.ffconcat','-copyts','-avoid_negative_ts','disabled','-c:a','copy','-movie_timescale','44100',staged]);
-for(const format of ['data','s16le']){
-  const read = (path) => ff(['-i',path,'-map','0:a:0','-c:a',format === 'data' ? 'copy' : 'pcm_s16le','-f',format,'-']);
-  const src = read('assets/zt.m4a'), dst = read(staged);
+ff(
+  [
+    '-f',
+    'f32le',
+    '-ar',
+    String(hz),
+    '-ac',
+    '2',
+    '-i',
+    'pipe:0',
+    '-i',
+    'assets/zt-full.m4a',
+    '-filter_complex',
+    '[1:a]atrim=start=26.456:end=29.75,asetpts=PTS-STARTPTS,volume=-2.4dB,afade=t=in:d=0.018[brass];' +
+      '[brass][0:a]amix=inputs=2:normalize=0:duration=shortest,afade=t=out:st=3.195:d=0.055,atrim=end_sample=' +
+      samples,
+    '-c:a',
+    'aac',
+    '-b:a',
+    '224k',
+    '-movie_timescale',
+    '44100',
+    temp + 'lead.m4a',
+  ],
+  Buffer.from(stereo.buffer)
+);
+writeFileSync(
+  temp + 'join.ffconcat',
+  "file 'lead.m4a'\nduration " + pickup.toFixed(6) + "\nfile '../../assets/zt.m4a'\n"
+);
+const staged = temp + 'mixed.m4a';
+ff([
+  '-f',
+  'concat',
+  '-safe',
+  '0',
+  '-i',
+  temp + 'join.ffconcat',
+  '-copyts',
+  '-avoid_negative_ts',
+  'disabled',
+  '-c:a',
+  'copy',
+  '-movie_timescale',
+  '44100',
+  staged,
+]);
+for (const format of ['data', 's16le']) {
+  const read = (path) =>
+    ff(['-i', path, '-map', '0:a:0', '-c:a', format === 'data' ? 'copy' : 'pcm_s16le', '-f', format, '-']);
+  const src = read('assets/zt.m4a'),
+    dst = read(staged);
   const pre = format === 'data' ? dst.length - src.length : 4 * pickupSamples;
-  assert.ok(src.equals(dst.subarray(pre)),'Short recording changed ('+format+')');
+  assert.ok(src.equals(dst.subarray(pre)), 'Short recording changed (' + format + ')');
 }
-renameSync(staged,'assets/zt-stage.m4a');
-console.log('Opening',pickup,'s · short AAC payload and decoded audio verified');
+renameSync(staged, 'assets/zt-stage.m4a');
+console.log('Opening', pickup, 's · short AAC payload and decoded audio verified');

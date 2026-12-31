@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { films } from '../src/film.js';
+import { pickupSamples } from '../src/score.js';
 
 const list = process.argv.slice(2);
 const published = [films.spring, films.zt, films.full];
@@ -17,6 +18,15 @@ const audioHash = (file) =>
     ['-nostdin', '-v', 'error', '-i', file, '-map', '0:a:0', '-c', 'copy', '-f', 'hash', '-hash', 'sha256', '-'],
     { encoding: 'utf8' }
   ).trim();
+// AAC packets can survive a remux even when an edit list trims the end.
+// Verify the actual decoded stereo samples following the new opening too.
+function shortPCM(file) {
+  return execFileSync(
+    'ffmpeg',
+    ['-nostdin', '-v', 'error', '-xerror', '-i', file, '-map', '0:a:0', '-c:a', 'pcm_s16le', '-f', 's16le', '-'],
+    { maxBuffer: 8 * 1024 * 1024 }
+  );
+}
 for (const file of files) {
   const probe = JSON.parse(
     execFileSync(
@@ -59,6 +69,10 @@ for (const file of files) {
   if (film.sound) {
     assert.equal(audioHash(file), audioHash('assets/' + film.sound), 'Audio packets changed');
     assert.equal(+a.start_time, 0);
+  }
+  if (film === films.zt) {
+    const body = shortPCM(file).subarray(4 * pickupSamples);
+    assert.ok(shortPCM('assets/zt.m4a').equals(body), 'Changed short recording or inaccurate cue time');
   }
   if (film === films.full) assert.equal(v.width, 1280);
   execFileSync(

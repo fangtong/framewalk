@@ -136,7 +136,7 @@ export class Film {
     this.engine = engine || new Engine(el, width, q);
     this.movie = movie;
     this.showLyrics = true;
-    this.marquee = movie.pickup ? new Marquee(this.engine,movie) : null;
+    this.marquee = movie.pickup ? new Marquee(movie) : null;
     this.captions = movie.lyrics && !this.marquee ? new Captions() : null;
     this.index = -1;
     this.cache = new Map();
@@ -179,12 +179,11 @@ export class Film {
       w.beat = this.movie.beatAt(time);
       w.singing = this.showLyrics && this.movie.pickup ? line : null;
       w.songTime = time;
-      w.showWords = this.showLyrics;
       w.frame(local, shot.length, shot.base + local);
       compose(w, shot, p);
     } else this.world.frame(time - start, end - start, time);
     const type = this.showLyrics && this.marquee;
-    if(type)type.prepare(time,this.captionOffset);
+    if (type) type.prepare(time, this.captionOffset);
     this.engine.draw(this.world, time, type);
     if (this.captions && this.showLyrics && !this.externalCaptions && line)
       this.captions.draw(this.engine, line, time, this.captionOffset);

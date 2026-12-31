@@ -147,6 +147,13 @@ try {
   await start('ztTrack');
   assert.ok(Math.abs((await media()).length - films.zt.duration) < 0.001);
   await press('Space');
+  await seek(1.314);
+  assert.equal(await page.locator('#sequence').textContent(), 'Codex · 午夜来信');
+  assert.equal(await page.evaluate(() => window.playerFilm.world.cue), 'invitation');
+  await seek(2.99);
+  assert.equal(await page.evaluate(() => window.playerFilm.world.cue), 'portal');
+  await seek(films.zt.pickup + 0.23);
+  assert.equal(await page.evaluate(() => window.playerFilm.world.cue), 'bloom');
   await seek(films.zt.pickup + 11.823);
   assert.equal((await media()).playing.length, 0);
   await shot('short');
@@ -214,7 +221,43 @@ try {
   await click('[data-place="138"]');
   assert.equal((await snapshot()).where, 138);
   await shot('mobile-rain');
-  await click('#watch-full');
+  await click('#watch');
+  await start('ztTrack');
+  await press('Space');
+  await seek(1.715);
+  assert.match(await page.locator('#phone-now').textContent(), /Codex/);
+  assert.equal(await page.locator('#phone-next').textContent(), films.zt.chapters[1][1]);
+  await click('#phone-next');
+  assert.doesNotMatch(await page.locator('#phone-lines').textContent(), new RegExp(films.zt.lyrics[0].text));
+  await click('#phone-next');
+  assert.equal(await page.locator('#phone-now').textContent(), films.zt.lyrics[0].text);
+  const line = films.zt.lyrics[2];
+  await seek(line.strikes[7] + 0.02);
+  assert.equal(await page.locator('#phone-now .sung').count(), 7);
+  assert.equal(await page.locator('#phone-now .singing').textContent(), line.text[7]);
+  await click('#cc');
+  assert.equal(await page.locator('#phone-now span').count(), 0);
+  await click('#cc');
+  await click('#phone-next');
+  assert.equal(await page.locator('#phone-now').textContent(), films.zt.lyrics[3].text);
+  for (const [width, height] of [
+    [844, 390],
+    [320, 667],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(182);
+    await seek(line.strikes[10]);
+    const { inset, clock, bar } = await page.evaluate(() => ({
+      inset: window.playerFilm.captionOffset,
+      clock: document.getElementById('readout').offsetHeight,
+      bar: document.getElementById('row').scrollWidth,
+    }));
+    assert.ok(clock < 20 && bar <= width);
+    if (height > width) assert.equal(inset, 0);
+    else assert.ok(inset > 0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await click('#switch-cut');
   await start('nightTrack');
   await press('Space');
   await seek(42.718);

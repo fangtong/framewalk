@@ -220,7 +220,7 @@ export function roundabout(w) {
   floatingLights(w, 531, [34, 12, 27], [0, 5, 0]);
   w.tick((t, p, u) => {
     const go = smooth(0.182, 0.849, p),
-      peek = pop((t - 1.743) / 1.074);
+      peek = w.cue === 'peekaboo' ? pop((t - 1.128) / 1.392) : pop((t - 1.743) / 1.074);
     stage.rotation.y = w.exploring ? 0.49 * u - 0.811 : -0.914 + 0.362 * t;
     for (const [i, m] of mounts.entries()) m.position.y = 2.221 + 0.406 * cos(u * 3.137 + 1.633 * i);
     hidden.root.at(2.933 + 1.773 * peek, 0.177 + 0.358 * sin(PI * clip(peek)), 6.639).rot(0, -0.296, -0.181 * peek);

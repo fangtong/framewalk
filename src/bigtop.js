@@ -266,24 +266,30 @@ export function fair(w) {
   });
   // The lyric takes over the gate itself when we cut out of the model.
   // Returning to the clean plate restores the original park sign.
-  if(w.cue==='sign') {
-    const sung = words(gate,'游乐园',0,6.98,.81,2.145,{
-      spacing:1.225,face:0xfff9d4,bottom:0xffc357,rim:0x56152f,lit:1.09,res:25
+  if (w.cue === 'sign') {
+    const sung = words(gate, '游乐园', 0, 6.98, 0.81, 2.145, {
+      spacing: 1.225,
+      face: 0xfff9d4,
+      bottom: 0xffc357,
+      rim: 0x56152f,
+      lit: 1.09,
+      res: 25,
     });
-    const stars = [-1,1].map(d=>northStar(sung,d*4.227,0,.22,.749,honey));
-    w.tick(()=>{
-      name.visible=!w.singing;
-      sung.visible=!!w.singing;
-      if(!w.singing)return;
-      sung.letters.forEach((n,i)=>{
-        const beat=w.songTime-w.singing.strikes[8+i];
-        const hop=sin(PI*clip((beat+.04)/.28)), enter=out((w.beat-4.475-i*.179)/.475);
-        n.size(.013+enter*(1+.076*hop));
-        n.position.y=.082*hop;
-        n.position.z=hop*.492;
-        n.rotation.x=(1-enter)*-1.131;
+    const stars = [-1, 1].map((d) => northStar(sung, d * 4.227, 0, 0.22, 0.749, honey));
+    w.tick(() => {
+      name.visible = !w.singing;
+      sung.visible = !!w.singing;
+      if (!w.singing) return;
+      sung.letters.forEach((n, i) => {
+        const beat = w.songTime - w.singing.strikes[8 + i];
+        const hop = sin(PI * clip((beat + 0.04) / 0.28)),
+          enter = out((w.beat - 4.475 - i * 0.179) / 0.475);
+        n.size(0.013 + enter * (1 + 0.076 * hop));
+        n.position.y = 0.082 * hop;
+        n.position.z = hop * 0.492;
+        n.rotation.x = (1 - enter) * -1.131;
       });
-      stars.forEach((n,i)=>n.rot(0,0,.24*sin(w.beat*3+i)).size(.667+.124*cos(w.beat*4)));
+      stars.forEach((n, i) => n.rot(0, 0, 0.24 * sin(w.beat * 3 + i)).size(0.667 + 0.124 * cos(w.beat * 4)));
     });
   }
   const clock = shutterClock(gate, 0, 9.682, 0.19, 1.126, true);

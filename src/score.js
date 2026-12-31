@@ -6,6 +6,7 @@ const shortFrames = [
   598, 622, 647, 673, 698, 722, 747, 772, 797, 822, 847, 871, 896, 922, 947, 972, 996, 1022, 1047, 1072, 1096, 1122,
   1146, 1171, 1197, 1222, 1247, 1272, 1296, 1321, 1346, 1372, 1396, 1421, 1447, 1471, 1495, 1521, 1546, 1571,
 ];
+const shortBeats = shortFrames.map((frame, i) => [i, frame]);
 // Two bars from the supplied brass interlude precede the short recording.
 // AAC splice and picture edit differ by under 3 ms at 60 fps.
 export const pickupSamples = 142 * 1024;
@@ -109,7 +110,17 @@ const refrain = [
 ];
 // Short cut only. Attacks are in seconds on the local, unprefixed recording.
 // A held note must not advance the light into the following character.
-const syllables = [[0.184,0.448,0.663,0.882,1.052,1.28,1.492,1.677,1.873,2.203,2.57],[3.494,3.794,3.964,4.112,4.257,4.486,4.704,4.918,5.173,5.412,5.795],[6.558,6.795,6.953,7.121,7.389,7.598,7.816,8.018,8.238,8.445,9.045,9.393],[9.883,10.105,10.317,10.52,10.709,10.921,11.138,11.315,11.54,11.933],[13.293,13.507,13.688,13.942,14.138,14.403,14.763,14.978,15.151,15.54,15.998],[16.522,16.738,16.928,17.112,17.301,17.529,17.694,17.807,17.993,18.197,18.393,18.654,19.086],[19.965,20.18,20.373,20.598,21.429,21.681,21.835,22.036,22.317,22.527,22.716],[23.147,23.328,23.482,23.684,23.923,24.15,24.391,24.634,25.048,25.441]];
+const lineEdges = [0, 3.328, 6.494, 9.821, 13.216, 16.443, 19.893, 23.092, 26.206];
+const syllables = [
+  [0.184, 0.448, 0.663, 0.882, 1.052, 1.28, 1.492, 1.677, 1.873, 2.203, 2.57],
+  [3.494, 3.794, 3.964, 4.112, 4.257, 4.486, 4.704, 4.918, 5.173, 5.412, 5.795],
+  [6.558, 6.795, 6.953, 7.121, 7.389, 7.598, 7.816, 8.018, 8.238, 8.445, 9.045, 9.393],
+  [9.883, 10.105, 10.317, 10.52, 10.709, 10.921, 11.138, 11.315, 11.54, 11.933],
+  [13.293, 13.507, 13.688, 13.942, 14.138, 14.403, 14.763, 14.978, 15.151, 15.54, 15.998],
+  [16.522, 16.738, 16.928, 17.112, 17.301, 17.529, 17.694, 17.807, 17.993, 18.197, 18.393, 18.654, 19.086],
+  [19.965, 20.18, 20.373, 20.598, 21.429, 21.681, 21.835, 22.036, 22.317, 22.527, 22.716],
+  [23.147, 23.328, 23.482, 23.684, 23.923, 24.15, 24.391, 24.634, 25.048, 25.441],
+];
 const verse1 = [
   [34.689, '月亮偷偷|跑到|屋顶上摆摊', [34.761, 35.648, 36.067, 37.786]],
   [37.731, '卖给云朵|几张|过期的船票', [37.804, 38.784, 39.341, 40.963]],
@@ -154,7 +165,7 @@ const short = [
   [21, 132, 0.279, 1.045],
   [22, 128, 1.123, 2.192],
   [24, 107, 1.357, 2.785],
-  [26, 122, 0.095, 3.232, 0, 0.987, 'peekaboo', .081],
+  [26, 122, 0.095, 3.232, 0, 0.987, 'peekaboo', 0.081],
   [32, 123, 0.612, 2.093],
   [34, 121, 0.559, 1.302],
   [35, 125, 1.041, 1.754],
@@ -164,7 +175,7 @@ const short = [
   [40, 111, 1.103, 1.929],
   [41, 112, 1.173, 2.875],
   [43, 113, 1.936, 3.572],
-  [45, 114, 0.132, 3.834, 0, .958, 'smile', .035],
+  [45, 114, 0.132, 3.834, 0, 0.958, 'smile', 0.035],
   [48, 131, 1.27, 1.794],
   [49, 143, 2.385, 3.167],
   [50, 124, 1.572, 2.171],
@@ -176,7 +187,7 @@ const short = [
   [58, 129, 0.528, 1.218],
   [59, 139, 3.354, 3.977],
   [60, 133, 0.632, 1.769],
-  [61, 115, 0.236, 2.837, 0, .988, 'ovation', -0.044],
+  [61, 115, 0.236, 2.837, 0, 0.988, 'ovation', -0.044],
 ];
 const full = [
   // The quiet opening introduces the characters, with longer held shots.
@@ -290,7 +301,10 @@ const full = [
 export function musicCut(reference, long = false) {
   const order = long
     ? full.map(([at, ...rest]) => [fullFrame(at), ...rest])
-    : [...opening, ...short.map(([at, ...rest]) => [pickupFrame + Math.round(interpolate(at, shortFrames.map((n,i)=>[i,n]))), ...rest])];
+    : [
+        ...opening,
+        ...short.map(([at, ...rest]) => [pickupFrame + Math.round(interpolate(at, shortBeats)), ...rest]),
+      ];
   const duration = long ? 190.703991 : pickup + 1160183 / 44100;
   const beatTime = long ? markers : [[-8, 0], ...shortFrames.map((frame, i) => [i, pickup + frame / 60])];
   const lyrics = long
@@ -302,13 +316,13 @@ export function musicCut(reference, long = false) {
         ...cues(refrain, 120.274, 0.9877, 146.554),
         ...cues(refrain, 159.719, 0.9877, 186),
       ]
-    : cues(refrain, pickup, 1, duration).map((line,i)=>{
-      const strikes = syllables[i].map(t=>t+pickup);
-      if(strikes.length !== line.text.length) throw Error('Inconsistent short lyric '+i);
-      const at = pickup + [0,3.328,6.494,9.821,13.216,16.443,19.893,23.092][i];
-      const end = pickup + [3.328,6.494,9.821,13.216,16.443,19.893,23.092,26.206][i];
-      return {...line, at, end, strikes};
-    });
+    : cues(refrain, pickup, 1, duration).map((line, i) => {
+        const strikes = syllables[i].map((t) => t + pickup);
+        if (strikes.length !== line.text.length) throw Error('Inconsistent short lyric ' + i);
+        const at = pickup + lineEdges[i];
+        const end = pickup + lineEdges[i + 1];
+        return { ...line, at, end, strikes };
+      });
   const segments = order.map(([at, id, from, to, angle = 0, zoom = 1, cue = '', lift], i) => {
     const j = reference.ids.indexOf(id);
     if (j < 0) throw Error('Missing set ' + id);
@@ -317,7 +331,19 @@ export function musicCut(reference, long = false) {
     if (from < 0 || to > length + 0.00001 || from >= to || (i && at <= order[i - 1][0]))
       throw Error('Invalid cut ' + [i, id, name, from, to, length]);
     const start = at / 60;
-    return { id, start, base, length, from, to, name: cue === 'invitation' ? 'Codex · 午夜来信' : name, angle, zoom, cue, lift };
+    return {
+      id,
+      start,
+      base,
+      length,
+      from,
+      to,
+      name: cue === 'invitation' ? 'Codex · 午夜来信' : name,
+      angle,
+      zoom,
+      cue,
+      lift,
+    };
   });
   return {
     title: long ? '荒诞乐园 · 完整版' : '荒诞乐园',

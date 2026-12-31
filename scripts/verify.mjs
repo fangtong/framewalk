@@ -42,8 +42,23 @@ for (const story of ['spring', 'zt', 'full']) {
           motion = delta(a, c);
         shots.push({ title, mid, spread, motion, replay, blocks: film.world.blocks });
       }
+      // A caption-free prelude, a sign integrated in the scene and a 3D
+      // marquee use different render paths. Check the actual pictures at
+      // the vocal attacks, including seeks with captions switched off.
+      const lyricChecks = [];
+      if (film.marquee) {
+        for (const t of [1.32, 2.9, ...film.movie.lyrics.flatMap((l) => l.strikes)]) {
+          const a = sample(t);
+          film.showLyrics = false;
+          const plate = sample(t);
+          film.showLyrics = true;
+          const b = sample(t);
+          lyricChecks.push({ t, change: delta(a, plate), replay: delta(a, b) });
+        }
+      }
       return {
         shots,
+        lyricChecks,
         seconds: duration,
         resources: performance.getEntriesByType('resource').filter((x) => /^https?:/.test(x.name)).length,
       };
@@ -52,6 +67,22 @@ for (const story of ['spring', 'zt', 'full']) {
     assert.equal(info.shots.length, movie.ids.length);
     assert.equal(info.seconds, movie.duration);
     assert.ok(new Set(movie.ids).size >= 31);
+    if (story === 'zt') {
+      assert.equal(new Set(movie.ids).size, movie.ids.length);
+      assert.deepEqual(
+        movie.segments.slice(0, 3).map((s) => s.cue),
+        ['invitation', 'portal', 'bloom']
+      );
+      assert.ok(Math.abs(movie.chapters[2][0] - movie.pickup) < 0.5 / 60);
+      assert.equal(movie.lyrics[0].at, movie.pickup);
+      const count = movie.lyrics.reduce((n, l) => n + l.text.length, 0);
+      assert.equal(info.lyricChecks.length, count + 2);
+      for (const { t, change, replay } of info.lyricChecks) {
+        assert.ok(t < movie.pickup ? change < 0.01 : change > 0.02, 'Caption state at ' + t + ': ' + change);
+        assert.ok(replay < 0.3, 'Caption replay changed at ' + t);
+      }
+      console.log('Clean intro · ' + count + ' vocal attacks verified with captions on, off and restored');
+    }
     if (story === 'full') assert.deepEqual(new Set(movie.ids), new Set(films.midnight.ids));
     assert.equal(info.resources, 0);
     for (const shot of info.shots) {

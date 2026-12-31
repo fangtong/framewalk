@@ -65,6 +65,7 @@ function player(engine, story, initialTime, explore) {
   $('phone-version').textContent =
     story === 'spring' ? '体素动画 · 1′31″' : story === 'full' ? 'ZT · 完整版 · 3′11″' : 'ZT · 短版 · 30 秒';
   stage.setAttribute('aria-label', movie.title);
+  stage.dataset.cut = story;
   canvas.setAttribute('aria-label', '播放《' + movie.title + '》');
   seek.max = duration;
   $('switch-cut').hidden = !movie.lyrics;
@@ -134,7 +135,10 @@ function player(engine, story, initialTime, explore) {
   }
   const lineButtons = [$('phone-prev'), $('phone-now'), $('phone-next')];
   function phoneLines() {
-    const lines = film.showLyrics && !localURL && movie.lyrics;
+    // Keep the opening independent of the song, including the next-line
+    // preview on portrait phones. The two prologue shots remain seekable.
+    const prologue = movie.pickup && time < movie.pickup;
+    const lines = film.showLyrics && !localURL && !prologue && movie.lyrics;
     const idx = lines ? lines.findIndex((l) => time >= l.at && time < l.end) : -1;
     const toGo = lines && idx < 0 ? lines.findIndex((l) => l.at > time) : -1;
     const showCue = lines && idx < 0;
@@ -142,7 +146,8 @@ function player(engine, story, initialTime, explore) {
     const content = lineButtons.map((_, j) => {
       if (!lines) {
         const entry = chapters[section + j - 1];
-        return entry ? { at: entry[0], text: entry[1] } : null;
+        if (!entry) return null;
+        return { at: entry[0], text: prologue && j === 1 ? '✦  ' + entry[1] + '  ✦' : entry[1] };
       }
       if (showCue)
         return j === 1
@@ -155,7 +160,23 @@ function player(engine, story, initialTime, explore) {
     lineButtons.forEach((el, j) => {
       const line = content[j],
         text = line?.text || '';
-      if (el.textContent !== text) el.textContent = text;
+      if (j === 1 && line?.strikes) {
+        // The portrait player keeps the whole current line below the film.
+        // On the same clock as the marquee, light one syllable per attack.
+        if (el.cueTime !== line.at || el.childElementCount !== line.strikes.length) {
+          const spans = Array.from(text, (ch) => {
+            const span = document.createElement('span');
+            span.textContent = ch;
+            return span;
+          });
+          el.replaceChildren(...spans);
+        }
+        const active = line.strikes.findLastIndex((t) => time >= t);
+        for (let k = 0; k < el.children.length; k++) {
+          const state = k < active ? 'sung' : k === active ? 'singing' : '';
+          if (el.children[k].className !== state) el.children[k].className = state;
+        }
+      } else if (el.textContent !== text || el.childElementCount) el.textContent = text;
       if (el.disabled !== !line) el.disabled = !line;
       el.cueTime = line?.at;
     });
@@ -166,11 +187,15 @@ function player(engine, story, initialTime, explore) {
     };
   function draw() {
     film.externalCaptions = tall.matches;
+    film.captionOffset = 0;
     if (movie.lyrics && !tall.matches) {
       const h = stage.clientHeight;
       const inset = stage.classList.contains('sleeping')
         ? 0
-        : Math.max(0, h - $('timeline').offsetTop - $('bar').offsetTop + 13 - h * 0.058);
+        : Math.max(
+            0,
+            h - $('timeline').offsetTop - $('bar').offsetTop + (film.marquee ? 1 - h * 0.072 : 13 - h * 0.058)
+          );
       film.captionOffset = Math.min(0.43, (2 * inset) / Math.max(1, h));
     }
     film.render(time);
@@ -182,7 +207,8 @@ function player(engine, story, initialTime, explore) {
       $('sequence').textContent = chapters[section][1];
     }
     if (tall.matches) phoneLines();
-    const value = stamp(time) + ' / ' + stamp(Math.round(duration));
+    const total = stamp(Math.round(duration));
+    const value = (time >= duration - 0.001 ? total : stamp(time)) + ' / ' + total;
     if ($('readout').textContent !== value) $('readout').textContent = value;
   }
   function startMusic() {
@@ -363,6 +389,7 @@ function player(engine, story, initialTime, explore) {
       picker.value = '';
     }
     $('switch-cut').hidden = true;
+    delete stage.dataset.cut;
     document.body.classList.remove('film-mode');
     for (const id of ['bar', 'visit', 'notice', 'hint']) $(id).hidden = true;
     const id = movie.ids[film.index];

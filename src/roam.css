@@ -877,6 +877,18 @@ body.exploring #stage {
     opacity: 0;
   }
 }
+/* Keep the night edition's bottom edge free of the progress track. */
+@media (max-height: 540px), (min-aspect-ratio: 4/5) {
+  #stage[data-cut='zt'] #bar {
+    padding-block: 22px max(6px, env(safe-area-inset-bottom));
+  }
+  #stage[data-cut='zt'] #timeline {
+    height: 16px;
+  }
+  #stage[data-cut='zt'] #row {
+    height: 34px;
+  }
+}
 #phone-title,
 #phone-lines {
   display: none;
@@ -934,7 +946,7 @@ body.exploring #stage {
     right: 5vw;
   }
   body.film-mode #stage #hint {
-    top: calc(23% + 18vw);
+    top: calc(max(env(safe-area-inset-top), 3dvh, 14px) + 46px);
     right: 5%;
     font-size: 12px;
   }
@@ -988,10 +1000,26 @@ body.exploring #stage {
     cursor: default;
   }
   #phone-lines #phone-now {
+    display: flex;
+    justify-content: center;
     font-size: clamp(16px, 4.67vw, 27px);
     color: #ffdf97;
     opacity: 1;
     font-weight: 700;
+  }
+  #phone-now span {
+    color: #f6edfa;
+    transition:
+      color 0.11s,
+      transform 0.12s;
+  }
+  #phone-now span.sung {
+    color: #ffd282;
+  }
+  #phone-now span.singing {
+    color: #ffe9a3;
+    transform: translateY(-0.14em);
+    text-shadow: 0 0 14px #ffbc6373;
   }
   body.film-mode #stage #row {
     height: clamp(42px, 6.87dvh, 77px);
@@ -1006,7 +1034,8 @@ body.exploring #stage {
     height: 22px;
   }
   body.film-mode #stage #row #readout {
-    font-size: clamp(11px, 3.2vw, 15px);
+    font-size: clamp(10px, 3.2vw, 15px);
+    white-space: nowrap;
   }
   body.film-mode #stage #row #sequence {
     display: none;
@@ -1022,6 +1051,9 @@ body.exploring #stage {
   }
 }
 @media (max-aspect-ratio: 4/5) and (min-height: 540px) and (max-height: 678px) {
+  #stage:has(#hint:not([hidden])) #phone-count {
+    visibility: hidden;
+  }
   body.film-mode #stage #phone-title {
     padding-bottom: 12px;
   }

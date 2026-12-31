@@ -235,7 +235,7 @@ const args = [
   ...(passThrough
     ? ['-c:a', 'copy']
     : ['-af', 'apad', '-t', String(total / fps), '-c:a', 'aac', '-ar', '48000', '-b:a', '256k']),
-  ...(passThrough ? ['-metadata', 'comment=音乐《荒诞乐园》 · ZT'] : []),
+  ...(passThrough ? ['-movie_timescale', '44100', '-metadata', 'comment=音乐《荒诞乐园》 · ZT'] : []),
   '-movflags',
   '+faststart',
   '-metadata',

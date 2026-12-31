@@ -35,12 +35,12 @@ import { dreamer, roller } from './rides.js';
 import { moonShop, cloudFerry, rain, suitcase, yesterday } from './verse.js';
 import { mail, sunset, dandelions, toast, candy } from './songbook.js';
 
-function midnightRoom(w, density=1) {
+function midnightRoom(w, density = 1) {
   const f = desk(w);
   dream(w, 'violet', 0, 1, 0);
   w.sun.set(-0.596, 0.511, -1).normalize();
-  const ctx = canvas(960*density, 540*density),
-    tex = f.panel(ctx.canvas, 0, 3.631, 0.696, 8.953, 5.036, false, density===1);
+  const ctx = canvas(960 * density, 540 * density),
+    tex = f.panel(ctx.canvas, 0, 3.631, 0.696, 8.953, 5.036, false, density === 1);
   const pair = duo(w, -3.466, 1.968, 2.137, 0.693, 2.868);
   label(w, '0:00', 5.663, 2.163, 0.692, 2.246, 0.839, '#131033', '#9e97fa', { family: mono });
   const night = shutterClock(w, -4.961, 5.826, -3.167, 1.147, true);
@@ -61,7 +61,7 @@ function midnightRoom(w, density=1) {
   return { f, ctx, tex, pair };
 }
 function arrival(w) {
-  if(w.cue === "invitation") return invitation(w,midnightRoom(w,2));
+  if (w.cue === 'invitation' || w.exploring) return invitation(w, midnightRoom(w, 2));
   const { ctx, tex, pair } = midnightRoom(w);
   const bg = matrix(true),
     stub = ticket(w, 1.33, 4.731, 0, 0.985);
@@ -133,7 +133,7 @@ function passage(w) {
   }
   const but = butterfly(w, 0, 0, 1, 0.613);
   floatingLights(w, 522, [15, 16, 39], [0, 0, -9]);
-  if(w.cue === "portal") return portal(w, paper,rows,but);
+  if (w.cue === 'portal') return portal(w, paper, rows, but);
   w.tick((t, p, g) => {
     const appear = out(t / 0.711),
       dive = smooth(1.675, 4.011, t);

@@ -312,7 +312,7 @@ export class Engine {
       near: 0,
       far: 0,
       pixel: new T.Vector2(),
-      foreground:false,
+      foreground: false,
       frustum: new T.Vector2(),
       streak: 0,
       bloom: 0,
@@ -396,7 +396,7 @@ export class Engine {
     }
     r.setRenderTarget(this.main);
     r.render(scene, c);
-    if(letters)letters.draw(r);
+    if (letters) letters.draw(r);
     this.quad.material = this.blur;
     B.src.value = this.main.texture;
     B.delta.value.set(1.32 / this.b1.width, 0);
@@ -410,7 +410,7 @@ export class Engine {
     r.render(this.quad, this.ortho);
     this.quad.material = this.post;
     P.src.value = this.main.texture;
-    P.foreground.value=!!letters?.active;
+    P.foreground.value = !!letters?.active;
     P.glare.value = this.b2.texture;
     P.dep.value = this.main.depthTexture;
     P.near.value = c.near;

@@ -65,6 +65,8 @@ npm run build
 | 荒诞乐园 · 短版 | 29.605 秒 | 37 | `?film=zt` |
 | 荒诞乐园 · 完整版 | 190.704 秒 | 98 | `?film=full` |
 
+《荒诞乐园》短版先用约 3.30 秒演完 Codex 出票和穿过午夜钟面的序幕，随后播放原短版录音。8 句歌词按 89 个发音时点编排，立体字跟着车厢、木马和票根运动。手机竖屏还能在画面下方跟读整句。
+
 白天地图有 30 个地点，夜间地图有 46 个。完整版覆盖全部夜间地点。也可以直接指定目的地，如 `index.html?place=135` 进入过山车场景，`index.html?place=141` 进入邮筒场景。
 
 ## 开发与测试
@@ -74,6 +76,7 @@ npm run build
 | 想修改的内容 | 对应文件 |
 | --- | --- |
 | 白天镜头、夜间场景库 | [film.js](src/film.js) · [midnight.js](src/midnight.js) |
+| Codex 序幕与音频拼接 | [invitation.js](src/invitation.js) · [overture.mjs](scripts/overture.mjs) |
 | 节拍、剪辑、歌词与字幕 | [score.js](src/score.js) · [captions.js](src/captions.js) · [marquee.js](src/marquee.js) |
 | 地图、漫游、碰撞 | [visit.js](src/visit.js) · [roam.js](src/roam.js) · [collision.js](src/collision.js) |
 | 游乐设施、林间场景和主歌表演 | [rides.js](src/rides.js) · [wildwood.js](src/wildwood.js) · [verse.js](src/verse.js) · [songbook.js](src/songbook.js) |
@@ -95,6 +98,10 @@ npm run build
 安装 FFmpeg 和 FFprobe，先运行 `npm run build`。以下命令适用于 macOS 和 Linux 的常用 shell，输出默认写入 `.renders/`。
 
 ```sh
+# 仅在改动序幕音效或录音后，重新拼接短版音轨并构建网页
+npm run overture
+npm run build
+
 # 截取短版的四帧画面
 STORY=zt npm run stills -- 1.6 8.2 12.6 19.4
 

@@ -19,6 +19,7 @@ import {
   disc,
   ring,
   northStar,
+  clockRim,
   nightSky,
   bunting,
   floatingLights,
@@ -28,6 +29,30 @@ import { plaything } from './musicbox.js';
 import { eye } from './menagerie.js';
 import { instance, paint, xform } from './world.js';
 
+// Carry the last clock of the invitation across the cut. At midnight
+// the dial opens onto the sleeping girl. Move the camera through the
+// physical bezel before the first sung word arrives at the left.
+function openClock(w) {
+  const rim = w.node();
+  clockRim(rim, true);
+  ring(rim, 0, 0, 0, 0.883, 0.237, 0.22, plum, 0.24, 96);
+  ring(rim, 0, 0, -0.106, 1.473, 0.973, 0.041, ink, 0.087, 96);
+  ring(rim, 0, 0, -0.058, 1.361, 0.107, 0.044, 0x195257, 0.338, 64);
+  const forward = new T.Vector3();
+  w.tick((t) => {
+    const p = clip(t / 0.227);
+    rim.visible = p < 1;
+    if (!rim.visible) return;
+    const c = w.camera;
+    rim.quaternion.copy(c.quaternion);
+    rim.rotateZ(-0.032 - p * 0.11);
+    rim.position.copy(c.position).addScaledVector(c.getWorldDirection(forward), 2.972 - 1.137 * p - 0.794 * p * p);
+    rim.translateY(-0.047);
+    rim.size(1.162);
+    w.fx.streak = 0.768 * (1 - p);
+    w.fx.flash = 0.384 * (1 - p) ** 1.8;
+  });
+}
 export function dreamer(w) {
   dream(w, 'violet', 0, 4, 0.1);
   nightSky(w, 10.287, 11.723, -20.861, 5.144);
@@ -55,10 +80,10 @@ export function dreamer(w) {
   }
   floatingLights(w, 416, [28, 21, 26], [0, 6, 0]);
   w.tick((t, p, u) => {
-    const lift = w.cue === "bloom" ? clip((t-1.059)/1.832) : clip((t - 0.448) / 2.213),
+    const lift = w.cue === 'bloom' ? clip((t - 1.059) / 1.832) : clip((t - 0.448) / 2.213),
       open = pop(lift),
-      pull = w.cue === "bloom" ? smooth(.676,2.245,t) : smooth(0.154, 1.929, t);
-    girl.asleep = t < (w.cue === "bloom" ? .922 : .518);
+      pull = w.cue === 'bloom' ? smooth(0.676, 2.245, t) : smooth(0.154, 1.929, t);
+    girl.asleep = t < (w.cue === 'bloom' ? 0.922 : 0.518);
     girl.happy = t > 2.231;
     girl.nod = 0.131 - 0.354 * smooth(0.299, 1.401, t) + 0.224 * smooth(2.122, 2.777, t);
     girl.wave = 0.786 * smooth(1.77, 2.119, t);
@@ -87,6 +112,7 @@ export function dreamer(w) {
       -0.048 * cos(PI * p)
     );
   });
+  if (w.cue === 'bloom') openClock(w);
 }
 // A tiny thunder cloud plays the part of the worries. The same model reappears
 // in the suitcase, where the audience gets to see what was under its lid.
