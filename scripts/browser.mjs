@@ -2,7 +2,13 @@ import { chromium } from 'playwright-core';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
-export async function openFilm(width = 1280, q = 2, auto = false, source = null) {
+export async function openFilm(
+  width = 1280,
+  q = 2,
+  auto = false,
+  source = null,
+  story = process.env.STORY || 'spring'
+) {
   const browser = await chromium.launch({
     headless: true,
     channel: process.env.BROWSER || 'chrome',
@@ -31,7 +37,7 @@ export async function openFilm(width = 1280, q = 2, auto = false, source = null)
     const url = source
       ? new URL(source)
       : pathToFileURL(resolve(process.env.PREVIEW === '1' ? '.renders/index.html' : 'index.html'));
-    if (!auto) url.search = 'capture=1&w=' + width + '&q=' + q + '&story=' + (process.env.STORY || 'spring');
+    if (!auto) url.search = 'capture=1&w=' + width + '&q=' + q + '&story=' + story;
     else if (typeof auto === 'string') url.search = auto;
     await page.goto(url.href);
     if (errors.length) throw Error(errors.join(' '));
@@ -40,4 +46,8 @@ export async function openFilm(width = 1280, q = 2, auto = false, source = null)
     await browser.close();
     throw e;
   }
+}
+
+export function openCapture(story, width, q = 2) {
+  return openFilm(width, q, false, null, story);
 }

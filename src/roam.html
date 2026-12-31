@@ -14,10 +14,21 @@
       <strong id="place-name">心愿广场</strong>
       <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
     </button>
+    <div class="world-links">
+    <svg width="0" height="0" style="display:none" aria-hidden="true">
+      <symbol id="park-spring" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.78 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.78 7.78L12 21l8.8-8.62a5.5 5.5 0 0 0 0-7.78Z"/></symbol>
+      <symbol id="park-midnight" viewBox="0 0 24 24"><path d="M3 18h18l-6-10H9ZM9 8l3-3 3 3M8 18l3-10m5 10L13 8M12 5V1l5 2-5 1M4 21h16"/></symbol>
+      <symbol id="park-school" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></symbol>
+    </svg>
     <button id="switch-park" class="glass" title="切换乐园">
-      <svg viewBox="0 0 24 24"><path d="M3 18h18l-6-10H9ZM9 8l3-3 3 3M8 18l3-10m5 10L13 8M12 5V1l5 2-5 1M4 21h16"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
       <span>荒诞乐园</span>
     </button>
+    <button id="switch-song" class="glass" title="进入《太阳当空照》的场景">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
+      <span>太阳当空照</span>
+    </button>
+    </div>
   </header>
   <aside class="visit-tools glass">
     <button id="roam-sound" title="开启音乐（B）" aria-label="开启音乐" aria-pressed="false">
@@ -47,6 +58,7 @@
   <div class="trip-actions">
     <button id="home-button" class="glass" title="回到起点（R）" aria-label="回到起点"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .7 6"/></svg></button>
     <button id="watch" class="glass" title="从头播放当前短片"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5 20 12 7 19.5z"/></svg><span>看动画</span></button>
+    <button id="watch-here" class="glass" title="从当前场景看动画（V）" hidden>从本场看</button>
     <button id="watch-full" class="glass" title="播放完整歌曲 MV · 3 分 11 秒" hidden>完整版</button>
   </div>
   <div id="walk-tips" class="glass">
@@ -66,6 +78,7 @@
   <div id="park-tabs" class="tabs" role="group" aria-label="选择世界">
     <button data-park="spring" aria-pressed="true">稳稳地接住你</button>
     <button data-park="midnight" aria-pressed="false">荒诞乐园</button>
+    <button data-park="school" aria-pressed="false">太阳当空照</button>
   </div>
   <div id="shortcuts"></div>
   <div id="places" class="places"></div>
@@ -85,6 +98,7 @@
     <div><span>拍照 / 隐藏界面</span><kbd>P / H</kbd></div>
     <div><span>切换天空 / 音乐</span><kbd>T / B</kbd></div>
     <div><span>全屏 / 跟随鼠标</span><kbd>G / L</kbd></div>
+    <div><span>进出影片 / 走进当前场景</span><kbd>V</kbd></div>
     <div><span>乘坐或离开</span><kbd>E / Esc</kbd></div>
   </div>
   <p>触屏用左侧摇杆移动，右侧拖动环视，双指缩放。飞行时用箭头调整高度。</p>

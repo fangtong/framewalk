@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { films } from '../src/film.js';
 import { pickupSamples } from '../src/score.js';
 
+import { springAudio, springVocals } from './spring-audio.mjs';
 const list = process.argv.slice(2);
 const published = [films.spring, films.zt, films.full];
 const files = list.length
@@ -20,11 +21,11 @@ const audioHash = (file) =>
   ).trim();
 // AAC packets can survive a remux even when an edit list trims the end.
 // Verify the actual decoded stereo samples following the new opening too.
-function shortPCM(file) {
+function stereoPCM(file) {
   return execFileSync(
     'ffmpeg',
     ['-nostdin', '-v', 'error', '-xerror', '-i', file, '-map', '0:a:0', '-c:a', 'pcm_s16le', '-f', 's16le', '-'],
-    { maxBuffer: 8 * 1024 * 1024 }
+    { maxBuffer: 20 * 1024 * 1024 }
   );
 }
 for (const file of files) {
@@ -63,16 +64,24 @@ for (const file of files) {
   assert.equal(v.pix_fmt, 'yuv420p');
   assert.equal(v.avg_frame_rate, '60/1');
   assert.equal(+v.nb_frames, Math.round(film.duration * 60));
-  assert.equal(+a.sample_rate, film.sound ? 44100 : 48000);
+  const original = film === films.spring && springVocals;
+  assert.equal(+a.sample_rate, film.sound || original ? 44100 : 48000);
   assert(Math.abs(+v.duration - film.duration) <= 0.5 / 60 + 0.00001);
-  for (const s of [a, format]) assert(Math.abs(+s.duration - film.duration) < 0.001);
+  assert(Math.abs(+format.duration - film.duration) < 0.001);
+  // The reference has 90.880 s of AAC under exactly 90.900 s of picture.
+  assert(Math.abs(+a.duration - (original ? 90.88 : film.duration)) < 0.001);
+  if (original) {
+    assert.equal(+a.start_time, 0);
+    assert.equal(audioHash(file), audioHash(springAudio), 'Spring AAC packets changed');
+    assert.ok(stereoPCM(file).equals(stereoPCM(springAudio)), 'Spring AAC offset or trim changed');
+  }
   if (film.sound) {
     assert.equal(audioHash(file), audioHash('assets/' + film.sound), 'Audio packets changed');
     assert.equal(+a.start_time, 0);
   }
   if (film === films.zt) {
-    const body = shortPCM(file).subarray(4 * pickupSamples);
-    assert.ok(shortPCM('assets/zt.m4a').equals(body), 'Changed short recording or inaccurate cue time');
+    const body = stereoPCM(file).subarray(4 * pickupSamples);
+    assert.ok(stereoPCM('assets/zt.m4a').equals(body), 'Changed short recording or inaccurate cue time');
   }
   if (film === films.full) assert.equal(v.width, 1280);
   execFileSync(

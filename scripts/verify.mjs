@@ -2,7 +2,8 @@ import { openFilm } from './browser.mjs';
 import assert from 'node:assert/strict';
 
 import { films } from '../src/film.js';
-for (const story of ['spring', 'zt', 'full']) {
+const selected=process.argv.slice(2);
+for (const story of selected.length?selected:['spring', 'zt', 'full','sun']) {
   process.env.STORY = story;
   const { page, browser, errors } = await openFilm(864, 1);
   try {
@@ -74,6 +75,15 @@ for (const story of ['spring', 'zt', 'full']) {
         ['invitation', 'portal', 'bloom']
       );
       assert.ok(Math.abs(movie.chapters[2][0] - movie.pickup) < 0.5 / 60);
+    }
+    if(story==='sun'){
+      assert.equal(movie.chapters[1][0],movie.pickup);
+      assert.equal(movie.shots.length,70);
+      assert.equal(movie.destinations.length,34);
+      assert.equal(movie.lyrics.length,60);
+      assert.equal(movie.markers.length,9);
+    }
+    if(story==='zt'||story==='sun'){
       assert.equal(movie.lyrics[0].at, movie.pickup);
       const count = movie.lyrics.reduce((n, l) => n + l.text.length, 0);
       assert.equal(info.lyricChecks.length, count + 2);

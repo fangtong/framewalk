@@ -8,6 +8,7 @@ import { resolve, dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { openFilm } from './browser.mjs';
 
+import { springAudio, springVocals } from './spring-audio.mjs';
 import { films } from '../src/film.js';
 const story = process.env.STORY === 'midnight' ? 'zt' : process.env.STORY || 'spring';
 if (!['spring', 'zt', 'full'].includes(story)) throw Error('STORY must be spring, zt or full');
@@ -21,10 +22,10 @@ const fps = +(process.env.FPS || 60),
   start = +(process.env.START || 0),
   end = +(process.env.END || duration);
 const total = Math.round((end - start) * fps);
-const audio = resolve(process.env.AUDIO || (night ? 'assets/' + sound : 'assets/spring.mp3'));
+const audio = resolve(process.env.AUDIO || (night ? 'assets/' + sound : springAudio));
 const file = resolve(process.env.OUTPUT || '.renders/' + title + '-raw.mp4');
 const master = !long && process.env.MASTER === '1';
-const passThrough = night && !process.env.AUDIO && start === 0 && end === duration;
+const passThrough = (night || springVocals) && !process.env.AUDIO && start === 0 && end === duration;
 const quality = +(process.env.QUALITY || 2);
 if (
   width > (long ? 1280 : 1920) ||

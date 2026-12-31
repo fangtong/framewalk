@@ -72,6 +72,9 @@ const phrases = [
   [24.552, 26.34, 2, 3],
 ];
 const color = {
+  chalk: [0xfffffb, 0xffe6b7, 0x74432c],
+  honey: [0xffffda, 0xffbf3d, 0x9b421c],
+  blue: [0xf9ffff, 0xa8e2fa, 0x234279],
   ivory: [0xfffcef, 0xffebc3, 0x642346],
   gold: [0xffffca, 0xffbe39, 0x972f46],
   ice: [0xe2ffff, 0x58f5ef, 0x44318a],
@@ -296,6 +299,12 @@ function shape(w, l, spec) {
   });
   const feathers = mode === 'wing' ? [-1, 1].map((d) => feather(group, d)) : [];
   const notes = mode === 'chorus' ? [-1, 1].map((d) => note(group.node(), d)) : [];
+  const schoolTiles = mode === 'hop' && a === 3;
+  const underline = mode === 'line' ? group.node().box(0.5, 0, 0, 1, 0.045, 0.037, 0xff7641, 0, 0, 0, 0.91) : null;
+  const beams =
+    mode === 'rays'
+      ? range(8, (i) => group.node().box(0, 0, 0, 0.052, i % 2 ? 0.139 : 0.247, 0.076, 0xffbd32, 0, 0, 0, 1.12))
+      : [];
   const trimmed = ['taDa', 'smile', 'ban', 'oath', 'magic'].includes(mode);
   const accents = trimmed ? range(6, (i) => northStar(group, 0, 0, 0, 1, i % 3 === 1 ? 0x8efff6 : 0xffcf57)) : [];
   const smile = mode === 'smile' ? group.node() : null;
@@ -329,7 +338,22 @@ function shape(w, l, spec) {
     group
       .at(left + travel, top + sway + rise + (y > 0.56 ? inset : 0), 0.092 * sin(PI * bar))
       .rot(-0.074 + 0.038 * cos(4 * bar), -0.036 + (bar - 0.5) * 0.118, tilt + 0.018 * sin(4.82 * bar));
-    const instant = mode === 'chorus';
+    if (underline) {
+      const fraction = out((t - l.strikes[a] + 0.027) / Math.max(0.22, l.strikes[b - 1] - l.strikes[a]));
+      const length = width * n * 0.00961;
+      underline.at(-length / 2, -h * 0.00635, -0.143).size(Math.max(0.001, length * fraction), 1, 1);
+    }
+    beams.forEach((v, i) => {
+      const dir = i < 4 ? -1 : 1,
+        phi = ((i % 4) - 1.5) * 0.656;
+      const u = clip((t - l.strikes[dir > 0 ? b - 1 : a] + 0.061) / 0.377);
+      const q = sin(u * PI),
+        dist = 0.175 + 0.327 * u;
+      v.at(dir * (width * n * 0.005 + dist * cos(phi)), 0.064 + dist * sin(phi), 0.035)
+        .rot(0, 0, dir * (phi - PI / 2))
+        .size(Math.max(0.001, q));
+    });
+    const instant = mode === 'chorus' || schoolTiles;
     glyphs.forEach(({ tile, time, dx }, j) => {
       const launched = instant ? time - 0.062 : l.strikes[a] - 0.071 + j * 0.029;
       const motion = clip((t - launched) / (instant ? 0.19 : 0.168));
@@ -342,6 +366,14 @@ function shape(w, l, spec) {
         drift = 0;
       let az = mode === 'magic' ? (j % 2 ? -0.126 : 0.088) : -phase * arc * 0.0042;
       let turn = mode === 'magic' || mode === 'horse' ? 1.28 * forward : 0;
+      if (mode === 'wave') height += 9 * sin(j * 1.667 - 5.483 * bar);
+      if (schoolTiles) height += 19 * hop;
+      if (mode === 'knock') {
+        az += 0.067 * (j % 2 ? 1 : -1) * hop;
+        drift = 26 * forward;
+      }
+      if (mode === 'walk') height += 4.8 * cos(j * PI + bar * 8);
+      if (mode === 'hush') az *= 0.17;
       const pitch = 0.035 * hop;
       if (mode === 'chorus') height += sin(j * 1.72 + bar * 7) * 21;
       if (mode === 'train') {
@@ -359,11 +391,15 @@ function shape(w, l, spec) {
       tile
         .at(
           (dx * width + drift) * 0.01,
-          (height + hop * (instant ? 25 : 11) + forward * (mode === 'magic' ? 32 : -41) - 12 * exit) * 0.01,
+          (height +
+            hop * (instant ? 25 : 11) +
+            forward * (mode === 'hush' ? -9 : mode === 'magic' ? 32 : -41) -
+            12 * exit) *
+            0.01,
           hop * 0.22 + sin(0.4 * j) * 0.041
         )
         .size(s)
-        .rot(pitch, turn + 0.061 * phase, az + forward * 0.291 * (j % 2 ? 1 : -1));
+        .rot(pitch, turn + 0.061 * phase, az + forward * (mode === 'hush' ? 0.044 : 0.291) * (j % 2 ? 1 : -1));
     });
     if (smile) smile.at(0, -1.152, -0.087).size(1.22 * pop((age - 0.093) / 0.349));
     feathers.forEach((n, i) => {
@@ -450,10 +486,12 @@ export class Marquee {
     // buffer, keeping the characters sharp under the stage's warm light.
     this.cam = new T.PerspectiveCamera(32, 16 / 9, 0.1, 70);
     this.cam.position.z = 5.4 / Math.tan((16 * PI) / 180);
-    this.cues = phrases.map(([a, b, i, j]) => {
-      const line = movie.lyrics.findLastIndex((l) => l.at <= movie.pickup + a + 0.0001);
-      return { start: a + movie.pickup, end: b + movie.pickup, line, specs: layout[line].slice(i, j) };
-    });
+    this.cues =
+      movie.marquee?.(movie.lyrics) ??
+      phrases.map(([a, b, i, j]) => {
+        const line = movie.lyrics.findLastIndex((l) => l.at <= movie.pickup + a + 0.0001);
+        return { start: a + movie.pickup, end: b + movie.pickup, line, specs: layout[line].slice(i, j) };
+      });
     this.material = new T.ShaderMaterial({
       vertexShader: verseVertex,
       fragmentShader: verseFragment,

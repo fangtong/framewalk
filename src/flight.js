@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import {
   PI,
   TAU,
@@ -89,7 +90,7 @@ export function kites(w) {
   const a = duo(plane, 0, 0.206, -0.458, 0.609, 2.497, true);
   a.set({ happy: true, air: 0.41 });
   a.g.wave = 0.93;
-  const kite = Array.from('风会带我来').map((ch, i) => {
+  const kite = Array.from('不用向我解释').map((ch, i) => {
     const g = w.node();
     let color = colors[(i + 3) % 6];
     for (let j = 0; j < 18; j++) g.box(0, 1.749 - j * 0.181, 0, (j + 1) * 0.198, 0.187, 0.13, color, 0, 0, 0, 0.24);
@@ -103,6 +104,7 @@ export function kites(w) {
     );
     return g;
   });
+  const riseAt = lettering(22, 27, 0);
   const small = range(63, (i) => paper(w, r(-15, 15), r(2, 14), r(-31, 16), r(0.032, 0.123)));
   confetti(w, 'light', 168, [22, 15, 47], [0, 6, -9]);
   w.tick((t, p) => {
@@ -114,9 +116,9 @@ export function kites(w) {
       .at(1.487 + drift * 2.617, 4.472 + 1.13 * cos(p * TAU), z)
       .rot(-0.041 + 0.158 * sin(t * 3.5), 0.312 * cos(t * 2.327), -0.249 * sin(t * 3.297));
     kite.forEach((g, i) => {
-      const rise = smooth(0.939 + i * 0.061, 2.173 + i * 0.057, t);
+      const rise = smooth(riseAt[i] + 0.45, riseAt[i] + 1.52, t);
       g.at(
-        (i - 2) * 3.572 + 1.64 * drift,
+        (i - 2.5) * 3.131 + 1.64 * drift,
         7.913 + 1.237 * sin(3 * t + i) + rise * 9.481,
         z + 2.531 - 6.426 * e
       ).rot(-0.297, 0.215 * sin(t * 3 + i), 0.243 * sin(t * 2 + i));
@@ -128,7 +130,7 @@ export function kites(w) {
     w.cam(
       -7.824 * (1 - tilt) + 0.962 * sin(t * 2.61),
       8.439 + 3.719 * sin(PI * p),
-      z + 13.492 - 4.138 * (1 - e),
+      z + 15.936 - 4.138 * (1 - e),
       -5.042 + 5.921 * e + drift * 1.315,
       7.514 - 2.326 * tilt,
       z - 0.173,
@@ -176,10 +178,10 @@ export function present(w) {
       .box(-s * 0.664, 0.26, 0, 0.572, 0.117, 0.353, 0xd32a36, 0, 0, -s * 0.563);
     flaps.push(g);
   }
-  words(pp, '礼物', 0, 0.098, 0.886, 0.648, { stroke: false, face: 0x512336, bottom: 0x602743 });
+  words(pp, '这个', 0, 0.098, 0.886, 0.648, { stroke: false, face: 0x512336, bottom: 0x602743 });
   const spark = pp.node(0, 1.194, 0);
   heart(spark, 0, 0, 0, 0.176, 0xff275a, 1.149);
-  words(w, '送你一束光', 0, 5.429, -0.929, 2.017, { start: 0.365, beat: 0.276, lit: 0.718, motion: 'tilt' });
+  words(w, '我很感激', 0, 5.241, -0.929, 1.83, { start: lettering(23, 29), lit: 0.718, motion: 'tilt' });
   for (let j = 0; j < 9; j++)
     fireworks(
       w,
@@ -196,7 +198,7 @@ export function present(w) {
   w.tick((t, p) => {
     const e = out(t / 0.496),
       open = smooth(1.983, 2.441, t),
-      zoom = smooth(2.123, 2.869, t);
+      zoom = smooth(2.439, 2.963, t);
     a.g.root.rotation.y = -0.847 + 0.618 * e;
     a.b.root.rotation.y = 0.613 - 0.294 * e;
     a.g.reach = 1 - open;
@@ -267,17 +269,16 @@ export function studio(w) {
   const painting = art.panel(paper.canvas, 0, 2.881, 0.279, 6.989, 4.527);
   const top = words(w, '如果你愿意', 0, 6.304, -2.62, 2.193, {
     sign: true,
-    start: 0.111,
-    beat: 0.182,
+    start: lettering(24, 30),
     motion: 'flip',
     custom: (i) => ({ panel: colors[i] }),
   });
-  words(w, '画给你', 0, 6.157, -2.074, 1.287, {
-    start: 2.546,
-    beat: 0.19,
+  words(w, '我可以生成一张', 0, 6.157, -2.074, 1.287, {
+    start: lettering(24, 31),
     motion: 'tilt',
-    custom: (i) => ({ face: 0xfff1b5, rim: colors[i + 1], bottom: 0xfff7df }),
+    custom: (i) => ({ face: 0xfff1b5, rim: colors[(i + 1) % colors.length], bottom: 0xfff7df }),
   });
+  const ink = lettering(24, 32, 0.018);
   const rows = 26,
     cols = 43,
     curtain = instance(w, cols * rows, true);
@@ -367,8 +368,8 @@ export function studio(w) {
         let h = round(7 - abs(i - 6) * 0.8 + max(0, i - 11) * 1.73);
         pix(65 + i * 10, 197 - h * 10, 10, h * 10, '#66c551');
       }
-      const text = '我画了一片晴天',
-        num = max(0, floor((t - 3.157) * 5.41));
+      const text = '接住你的图片',
+        num = ink.findLastIndex((at) => at <= t) + 1;
       paper.font = '900 119px ' + font;
       paper.textAlign = 'left';
       paper.fillStyle = '#292042';

@@ -1,7 +1,9 @@
 // Each destination holds the action at a readable pose. The water, sky,
 // weather, actors and machinery keep a separate live clock.
 import { PI, TAU, sin, cos, pick, tint } from './world.js';
-import { movieFor } from './film.js';
+import { movieFor, films } from './film.js';
+import { campusSites } from './campus-map.js';
+import { campusVisit } from './schoolyard.js';
 import { colors, label } from './type.js';
 import { star } from './cast.js';
 import {
@@ -27,7 +29,7 @@ import { lamp, house, flags, pot } from './town.js';
 
 const WALK = 'walk',
   FLY = 'fly';
-export const MAIN = 17;
+export const MAIN = films.spring.home;
 export const sites = new Map();
 // Pose (local seconds), position of the eyes and point of interest.
 // Without an override the view uses the actual shot camera, with roll removed.
@@ -155,8 +157,11 @@ site(19, '地心矿洞', 1.67, FLY, [0, -30.39, 10.65], [0, -31.16, 0], { minY: 
 site(25, '代码星河', 1.63, FLY);
 site(21, '凌晨三点', 0.97, WALK, [-0.47, 1.68, 9.37], [0.4, 4.09, 0.1]);
 site(30, '完成了', 3.45, WALK, [0, 1.68, 9.26], [0, 4.57, 0]);
+campusSites(films.school, site);
 export const rooms = new Set([18, 21, 24, 30, 100, 116, 117]);
 export function durationAt(i) {
+  const scene = sites.get(i)?.scene;
+  if (scene) return scene.end - scene.start;
   const { chapters, ids, duration } = movieFor(i);
   const j = ids.indexOf(i);
   return (chapters[j + 1]?.[0] ?? duration) - chapters[j][0];
@@ -297,7 +302,8 @@ function plaza(w) {
   pointerSign(w, 2.66, -13.381, '黑板教室', 18, -0.124, 0x28866b);
   pointerSign(w, -18.61, -6.48, '坐摩天轮', 'wheel', -0.31, 0x526dbe);
   pointerSign(w, 6.854, 3.237, '去手心', 'palm', -0.233, 0xef6b37);
-  pointerSign(w, -5.767, 4.35, '荒诞乐园', 'circus', 0.218, 0x693b99);
+  pointerSign(w, -4.02, 7.968, '荒诞乐园', 'circus', 0.291, 0x693b99);
+  pointerSign(w, 4.02, 7.968, '明天小学', 203, -0.291, 0xc46128);
   // The central light trail leads across the whole jetty.
   for (let i = 0; i < 24; i++) {
     const z = 9.24 + 0.62 * i;
@@ -323,7 +329,9 @@ function plaza(w) {
   overlooks(w);
 }
 function interior(w, i) {
-  const dark = i === 21 || i >= 100;
+  const night = movieFor(i) === films.midnight;
+  const school=movieFor(i) === films.school;
+  const dark = i === 21 || night || school;
   const base = dark ? 0x664050 : 0xeaa66c,
     trim = dark ? 0x412847 : 0x8f4330;
   w.box(0, 5.4, 10.471, 25, 11.06, 0.27, base);
@@ -343,13 +351,18 @@ function interior(w, i) {
     w.box(s * 11.315, 1.01, 2.39, 0.32, 2.15, 16.731, trim);
   }
   const g = w.node(0, 6.882, 10.1).rot(0, PI);
-  label(g, i >= 100 ? '午夜马戏团' : '心愿广场', 0, 0, 0, 4.537, 1.166, '#24314e', '#ffdf88');
+  label(g, school ? '明天小学' : night ? '午夜马戏团' : '心愿广场', 0, 0, 0, 4.537, 1.166, '#24314e', '#ffdf88');
   flags(g, 0, 1.86, 0.211, 18, 1.78, 24, true);
   for (let j = -3; j <= 3; j++) w.box(j * 3.57, 10.816, 2.41, 0.246, 0.419, 16.811, bark);
   w.box(0, 11.184, 2.467, 24.254, 0.504, 16.379, dark ? 0x2a2145 : 0xffd798);
+  if(school){
+    w.pins.push({title:'明天小学',x:4.68,z:9.86,y:2,action:203,radius:1.82},
+                {title:'晨光站台',x:-4.68,z:9.86,y:2,action:234,radius:1.82});
+    return;
+  }
   w.pins.push(
-    { title: '回到广场', x: 4.68, z: 9.85, y: 2, action: i >= 100 ? 102 : 17 },
-    { title: '回到广场', x: -4.68, z: 9.85, y: 2, action: i >= 100 ? 102 : 17 }
+    { title: '回到广场', x: 4.68, z: 9.85, y: 2, action: night ? 102 : 17 },
+    { title: '回到广场', x: -4.68, z: 9.85, y: 2, action: night ? 102 : 17 }
   );
 }
 function outskirts(w, i) {
@@ -415,7 +428,11 @@ function outskirts(w, i) {
 }
 export function prepareVisit(w, i) {
   w.pins = [];
+  if(i===233) return interior(w,i);
+  if (movieFor(i) === films.school)
+    return campusVisit(w, sites.get(i), {pointerSign, bench, boardwalk, sites});
   if (i === 102) {
+    pointerSign(w, 3.722, 6.138, '明天小学', 203, -0.47, 0xb84e25);
     pointerSign(w, -4.692, 2.062, '丝绒舞台', 103, 0.35, 0x682778);
     pointerSign(w, 4.692, 2.062, '心愿广场', 17, -0.35, 0x344573);
     w.pins.push({ x: 0, z: -5.4, y: 1.78, title: '进入大帐篷', action: 103 });

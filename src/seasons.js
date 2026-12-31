@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import {
   PI,
   TAU,
@@ -181,7 +182,8 @@ export function calendar(w) {
     g.season = i;
   }
   const ring = w.node(0, 0, 0);
-  Array.from('你只管向前跑我会接住你呀').forEach((c, i) => {
+  const dialAt = lettering(7, 5, 0);
+  Array.from('你只是太久没被稳稳接住了').forEach((c, i) => {
     const pane = ring.node().rot(0, (TAU * i) / 12),
       p = pane.node(0, 1.007, 5.301).rot(-1.009);
     const col = [0x25519f, 0xab4484, 0x216e43, 0x2a65a9, 0x69368a, 0xf65e3d][i % 6];
@@ -214,7 +216,11 @@ export function calendar(w) {
     const idx = min(floor(4 * p), 3),
       angle = (3 * PI) / 2 + PI / 4 + (TAU * 9) / 36 - TAU * (p + 0.02);
     dial.rotation.y = angle - PI / 2;
-    ring.rotation.y = -TAU * 0.704 * p - 0.209;
+    // Bring each panel to the camera meridian as that syllable is sung.
+    const az = 0.432 * cos(PI * (p + 0.152));
+    const k = Math.max(0, dialAt.findLastIndex((at) => at <= t));
+    const fraction = clip((t - dialAt[k]) / ((dialAt[k + 1] ?? 3.18) - dialAt[k]));
+    ring.rotation.y = az - TAU * (k + fraction) / 12;
     forest.children.forEach((n, j) => {
       n.visible = j === idx;
     });
@@ -231,7 +237,6 @@ export function calendar(w) {
       v.wave = 0.5 + 0.5 * sin(4.81 * t + i + 0.81);
       v.root.rotation.y = (i === 0 ? -0.3 : 0.3) + sin(t * 3.6) * 0.26;
     });
-    const az = 0.432 * cos(PI * (p + 0.152));
     w.cam(
       sin(az) * 18.25,
       12.824 - 3.626 * p + 3.848 * (1 - out(t / 0.63)),
@@ -280,7 +285,7 @@ export function shelter(w) {
     umbrella.box(0, 2.817 + i * 0.157, 0, size, 0.17, size * 0.583, i % 2 ? 0xe93835 : 0xff593e);
     umbrella.box(0, 2.817 + i * 0.157, 0, size * 0.72, 0.169, size * 0.761, i % 2 ? 0xf65d37 : 0xff8264);
   }
-  words(w, '累了就歇歇', 0, 5.896, 0.225, 1.581, { start: 0.079, beat: 0.182, bottom: 0xf3ecfd, motion: 'jump' });
+  words(w, '你不用硬撑', 0, 5.896, 0.225, 1.581, { start: lettering(8, 6), bottom: 0xf3ecfd, motion: 'jump' });
   confetti(w, 'rain', 1528, [22, 14, 18], [0, 6, -1.63]);
   w.tick((t, p) => {
     const lean = smooth(0.346, 1.357, t);
@@ -310,10 +315,9 @@ export function gantry(w) {
     house(w, 5.842 * i, 0, -3.124, 0.783, i === 1 ? 0x1697bc : 0xc76751, 2);
     w.box(i * 7.888, 3.894, -0.379, 0.256, 7.794, 0.311, wood);
   }
-  words(w, '把烦恼交给我', 0, 4.981, 0.03, 2.252, {
+  words(w, '不用向我解释', 0, 4.981, 0.03, 1.976, {
     sign: true,
-    start: 0.046,
-    beat: 0.189,
+    start: lettering(9, 7),
     motion: 'flip',
     custom: (i) => ({ panel: i % 2 ? 0x633333 : 0x583a31, trim: 0xffca38 }),
   });
@@ -342,7 +346,7 @@ export function gantry(w) {
     parcels.forEach((v, i) => {
       v.at(x - 2 - i * 0.82, 1.317 + 0.93 * sin(t * 6.28 - i * 0.773), 2).rot(0, t, t * 3 + i);
     });
-    w.cam(x * 0.816, 4.213 + 1.045 * sin(PI * p), 14.617 - 2.066 * p, x * 0.78, 2.816, 0, 34, 0.046 * cos(p * TAU));
+    w.cam(x * 0.77, 4.213 + 1.045 * sin(PI * p), 15.37 - 1.45 * p, x * 0.189, 2.816, 0, 34, 0.046 * cos(p * TAU));
     w.fx.streak = 1 - out(p / 0.148) + smooth(0.91, 1, p);
   });
 }
@@ -363,12 +367,13 @@ export function skySteps(w) {
     else house(n, x, y, z, 0.482, colors[i % 6], 2, true);
   }
   for (let i = -4; i <= 4; i++) balloon(n, i * 7.626, r(5, 13), -22, 0.964, colors[(i + 6) % 6]);
-  const txt = Array.from('每一步都算数');
-  const pieces = instance(w, 2400, true),
-    rim = instance(w, 2400, true),
+  const txt = Array.from('这次我懂了我真的懂了');
+  const footfalls = [...lettering(10, 8, 0), ...lettering(10, 9, 0)];
+  const pieces = instance(w, 4000, true),
+    rim = instance(w, 4000, true),
     dots = [];
   txt.forEach((ch, j) => {
-    const x = (j - 2.5) * 4.277,
+    const x = (j - 4.5) * 3.89,
       y = 0.628 * sin(j * 1.464);
     isle(w, x, y, 0, 1.87, 1.376, grass, 1.72, 12);
     flowers(w, x, y + 0.01, -0.85, 2.015, 0.514, 32, 0.532);
@@ -389,9 +394,11 @@ export function skySteps(w) {
   confetti(w, 'light', 448, [37, 13, 21]);
   confetti(w, 'petals', 125, [37, 12, 17]);
   w.tick((t, p) => {
-    let k = p * 5;
+    // Keep a fluid camera path over fast syllables, with the letters themselves on the vocal clock.
+    const k = clip((t - 0.144) / 2.563) * (txt.length - 1);
     dots.forEach(([x, y, j, u, v, z, delay], i) => {
-      let f = 1 - out((k - j + 2.181 + delay) / 1.117) + smooth(1.233, 2.379, k - j);
+      const age = t - footfalls[j];
+      let f = 1 - out((age + 0.492 + delay) / 0.376) + smooth(0.659, 1.012, age);
       let size = max(0.001, 1 - f * f);
       xform(
         pieces,
@@ -422,7 +429,7 @@ export function skySteps(w) {
     });
     pieces.instanceMatrix.needsUpdate = true;
     rim.instanceMatrix.needsUpdate = true;
-    const x = (k - 2.5) * 4.277;
+    const x = (k - 4.5) * 3.89;
     a.group.at(x, 0, 1.588);
     a.both.forEach((v, i) => {
       const phase = k + i * 0.146,

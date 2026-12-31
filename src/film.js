@@ -11,39 +11,42 @@ import { kites, present, studio } from './flight.js';
 import { intro, compile, finale } from './editor.js';
 import { choir, buildUp, encore, archipelago } from './festival.js';
 import { midnight } from './midnight.js';
+import { school, sun } from './school.js';
 
-const cuts = [
-  [0, intro],
-  [2.8, spring],
-  [5.05, seed],
-  [6.55, market],
-  [9.7, gates],
-  [11.62, freefall],
-  [13.66, downhill],
-  [16.27, calendar],
-  [19.18, shelter],
-  [20.78, gantry],
-  [22.72, skySteps],
-  [25.72, canal],
-  [29.14, neon],
-  [32.78, crossing],
-  [35.8, musicPark],
-  [38.77, stadium],
-  [42.33, coaster],
-  [43.53, giant],
-  [47.98, classroom],
-  [51.41, core],
-  [53.35, dream],
-  [55.28, late],
-  [56.81, kites],
-  [59.54, present],
-  [62.4, studio],
-  [68.46, compile],
-  [71.9, choir],
-  [74.58, buildUp],
-  [76.82, encore],
-  [83.22, archipelago],
-  [85.64, finale],
+import { springFrames, springLyrics } from './spring-score.js';
+
+const springSets = [
+  intro,
+  spring,
+  seed,
+  market,
+  gates,
+  freefall,
+  downhill,
+  calendar,
+  shelter,
+  gantry,
+  skySteps,
+  canal,
+  neon,
+  crossing,
+  musicPark,
+  stadium,
+  coaster,
+  giant,
+  classroom,
+  core,
+  dream,
+  late,
+  kites,
+  present,
+  studio,
+  compile,
+  choir,
+  buildUp,
+  encore,
+  archipelago,
+  finale,
 ];
 export const duration = 90.9;
 const names = [
@@ -79,17 +82,40 @@ const names = [
   '群岛全景',
   '完成了',
 ];
-export const chapters = cuts.map(([t], i) => [t, names[i]]);
+export const chapters = springFrames.map((frame, i) => [frame / 60, names[i]]);
 export const films = {
-  spring: { ids: cuts.map((_, i) => i), title: '稳稳地接住你', duration, chapters, sets: cuts.map((x) => x[1]) },
+  spring: {
+    world: 'spring',
+    home: 17,
+    ids: springSets.map((_, i) => i),
+    title: '稳稳地接住你',
+    duration,
+    chapters,
+    sets: springSets,
+    lyrics: typeof SPRING_INSTRUMENTAL !== 'undefined' && SPRING_INSTRUMENTAL ? null : springLyrics,
+  },
   midnight: {
+    world: 'midnight',
+    home: 102,
     ids: midnight.map((row) => row[3]),
     title: '荒诞乐园',
     duration: midnight.at(-1)[0] + 4,
     chapters: midnight.map(([t, name]) => [t, name]),
     sets: midnight.map((x) => x[2]),
   },
+  school,
 };
+// Multiple music cuts can share destinations. Register the physical sets
+// once, independently of soundtrack variants or the value of their IDs.
+export const parks = Object.values(films);
+const byPlace = new Map();
+for (const movie of parks) {
+  for (const id of movie.ids) {
+    if (byPlace.has(id)) throw Error('Duplicate scene ' + id);
+    byPlace.set(id, movie);
+  }
+}
+films.sun = sun;
 films.zt = musicCut(films.midnight);
 films.full = musicCut(films.midnight, true);
 const north = new T.Vector3(0, 1, 0);
@@ -114,17 +140,18 @@ function compose(w, s, progress) {
   w.fx.flash = Math.min(0.31, w.fx.flash * 0.67);
   w.fx.streak *= 0.721;
 }
-export const movieFor = (id) => (id >= 100 ? films.midnight : films.spring);
+export const movieFor = (id) => byPlace.get(id);
 export function buildSet(engine, index, prepare, cue) {
-  const w = new World(engine, index * 11 + 9);
-  w.cue = cue;
   const movie = movieFor(index);
+  if (!movie) throw new Error('No such set ' + index);
+  const shot = movie.ids.indexOf(index);
+  const w = new World(engine, movie.locations?.[shot].seed ?? movie.seed ?? index * 11 + 9);
+  w.cue = cue;
+  w.placeId = index;
   if (prepare) {
     w.exploring = true;
     w.cast = [];
   }
-  const shot = movie.ids.indexOf(index);
-  if (shot < 0) throw new Error('No such set ' + index);
   // Keep each set's independent choreography stable when editing the sequence.
   if (movie === films.midnight) w.phase = (midnight[shot][4] ?? 0) - midnight[shot][0];
   movie.sets[shot](w);
@@ -141,10 +168,16 @@ export class Film {
     this.index = -1;
     this.cache = new Map();
   }
+  // Native camera cues can share the same physical set across a cut.
+  // Other edits can rebuild a set with different lighting or choreography.
+  cacheKey(i) {
+    return this.movie.segments?.[i]?.nativeLens ? this.movie.ids[i] : i;
+  }
   scene(i) {
-    if (this.cache.has(i)) return this.cache.get(i);
+    const key = this.cacheKey(i);
+    if (this.cache.has(key)) return this.cache.get(key);
     const w = buildSet(this.engine, this.movie.ids[i], null, this.movie.segments?.[i]?.cue);
-    this.cache.set(i, w);
+    this.cache.set(key, w);
     return w;
   }
   clear() {
@@ -156,17 +189,23 @@ export class Film {
     this.index = -1;
   }
   render(time) {
+    // A range input can round a 60 Hz timestamp a few decimal places below a cut.
+    if (this.movie === films.spring) {
+      const frameTime = Math.round(time * 60) / 60;
+      if (Math.abs(time - frameTime) < 1e-9) time = frameTime;
+    }
     const { chapters: cuts, duration } = this.movie;
     const i = cuts.findLastIndex(([s]) => s <= time);
     if (this.index !== i) {
       this.index = i;
       this.world = this.scene(i);
       for (const [j, w] of this.cache)
-        if (j !== i && j !== i + 1) {
+        if (j !== this.cacheKey(i) && j !== this.cacheKey(i + 1)) {
           w.free();
           this.cache.delete(j);
         }
     }
+    this.time = time;
     const start = cuts[i][0],
       end = cuts[i + 1]?.[0] || duration;
     const shot = this.movie.segments?.[i];
@@ -180,9 +219,9 @@ export class Film {
       w.singing = this.showLyrics && this.movie.pickup ? line : null;
       w.songTime = time;
       w.frame(local, shot.length, shot.base + local);
-      compose(w, shot, p);
+      if (!shot.nativeLens) compose(w, shot, p);
     } else this.world.frame(time - start, end - start, time);
-    const type = this.showLyrics && this.marquee;
+    const type = this.showLyrics && !(this.externalCaptions && this.movie.marquee) && this.marquee;
     if (type) type.prepare(time, this.captionOffset);
     this.engine.draw(this.world, time, type);
     if (this.captions && this.showLyrics && !this.externalCaptions && line)

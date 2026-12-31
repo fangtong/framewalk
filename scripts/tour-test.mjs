@@ -32,7 +32,7 @@ const snapshot = () =>
 const media = () =>
   page.evaluate(() => {
     const get = (id) => document.getElementById(id);
-    const playing = ['track', 'nightTrack', 'ztTrack'].filter((id) => !get(id).paused);
+    const playing = ['track', 'nightTrack', 'ztTrack','sunTrack'].filter((id) => !get(id).paused);
     return {
       times: playing.map((id) => get(id).currentTime),
       playing,
@@ -80,7 +80,7 @@ try {
   const initial = await snapshot();
   assert.equal(initial.where, 102);
   assert.equal(initial.fly, false);
-  assert.equal(sites.size, 76);
+  assert.equal(sites.size, 76 + films.school.ids.length);
   assert.equal(films.midnight.ids.length, 46);
   assert(films.midnight.ids.every((id) => sites.has(id)));
   await shot('gate');

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <title>分镜听审 · FrameWalk</title>
+  <style>/*STYLES*/</style>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-brand" viewBox="0 0 36 36" aria-hidden="true">
+      <path fill="currentColor" d="M1 1h13v3H4v10H1zm21 0h13v13h-3V4H22zM1 22h3v10h10v3H1zm31 0h3v13H22v-3h10z"/>
+      <path fill="currentColor" d="M9 13h5v10H9zm7-5h5v20h-5zm7 7h5v6h-5z"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3v18l15-9Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l10-7zM19 5v14"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="m15 2 3 3-3 3M3 12V9a4 4 0 0 1 4-4h11M9 22l-3-3 3-3m12-4v3a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9Z"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-follow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="1.5" y="5" rx="2" width="21" height="14"/><path d="M5 9h.3M9.5 9h.3M14 9h.3M18.5 9h.3M5 12h.3M9.5 12h.3M14 12h.3M18.5 12h.3M8 15h8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+  <main id="library" hidden>
+    <header>
+      <div class="identity">
+        <svg class="logo" aria-hidden="true"><use href="#i-brand"/></svg>
+        <div><b>FRAMEWALK</b><span>分镜听审</span></div>
+      </div>
+      <h1>听审目录</h1>
+      <span id="totals"></span>
+      <label class="search-all">
+        <svg aria-hidden="true"><use href="#i-find"/></svg>
+        <input type="search" id="search" aria-label="搜索全部版本" placeholder="搜场景、动作或歌词">
+      </label>
+    </header>
+    <div id="albums"></div>
+    <div id="matches" hidden></div>
+    <footer>
+      <span>点封面进入听审，或选章节直接定位。</span>
+    </footer>
+  </main>
+  <template id="player-template">
+  <main id="player">
+    <header>
+      <a id="home" class="identity">
+        <svg class="logo" aria-hidden="true"><use href="#i-brand"/></svg>
+        <div><b>FRAMEWALK</b><span>分镜听审</span></div>
+      </a>
+      <div class="title-group">
+        <h1 id="title"></h1><span id="edition"></span>
+        <select id="switch" aria-label="切换曲目或版本" hidden></select>
+      </div>
+      <span id="stats"></span>
+      <button id="help" aria-label="快捷键与说明" title="快捷键与说明（?）"><svg><use href="#i-keys"/></svg></button>
+    </header>
+    <nav id="acts" aria-label="按章节跳转"></nav>
+    <div class="layout">
+      <section aria-label="分镜播放器">
+        <div class="picture" id="picture">
+          <img id="still" alt="动作落点定帧" fetchpriority="high">
+          <div id="slate" hidden><b id="slateTitle"></b><p id="slateText"></p></div>
+          <video playsinline preload="auto" id="video" hidden></video>
+          <div class="progress"><div id="strip"></div><i id="diamond"></i></div>
+        </div>
+        <div class="caption">
+          <div class="now"><span id="shotid"></span><h2 id="scene"></h2></div>
+          <div id="words"></div>
+        </div>
+        <div class="timeline" id="timeline">
+          <canvas id="band" aria-hidden="true"></canvas><i id="span"></i>
+          <i id="head"></i>
+          <input id="seek" type="range" min="0" value="0" step="0.001" aria-label="原曲波形时间轴">
+          <span id="hover" hidden></span>
+        </div>
+        <div class="controls">
+          <div class="transport">
+            <button id="prev" aria-label="上一镜" title="上一镜（←）"><svg><use href="#i-next"/></svg></button>
+            <button id="play" aria-label="播放" title="播放或暂停（空格）"><svg><use href="#i-play"/></svg></button>
+            <button id="next" aria-label="下一镜" title="下一镜（→）"><svg><use href="#i-next"/></svg></button>
+          </div>
+          <div class="options">
+            <button id="loop" aria-pressed="false" title="循环本镜（L）"><svg><use href="#i-loop"/></svg><span>循环本镜</span></button>
+            <select id="speed" aria-label="播放速率">
+              <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+              <option value="1" selected>1.0×</option><option value="1.25">1.25×</option>
+            </select>
+          </div>
+          <div class="time"><span id="time"></span><span id="duration"></span></div>
+          <div id="mode" role="group" aria-label="画面来源">
+            <button id="byShot" aria-pressed="true" title="逐镜定帧与原声（V）">定帧</button>
+            <button id="byMovie" aria-pressed="false" title="对照项目里的轻量版 MP4（V）">成片</button>
+          </div>
+        </div>
+        <p role="alert" id="warning" hidden></p>
+        <div class="info">
+          <div class="meta">
+            <strong id="lens"></strong><span id="frames"></span>
+            <span id="cuts" title="入镜与出镜时码，单位为分、秒、帧"></span>
+            <button id="hit" title="跳到动作落点（H）">
+              <svg><use href="#i-mark"/></svg><span id="accent"></span><span id="hitTime"></span>
+            </button>
+          </div>
+          <p id="note"></p>
+        </div>
+      </section>
+      <aside>
+        <div class="list-head">
+          <h2>镜头清单</h2><span id="count"></span>
+          <button id="follow" aria-pressed="true" title="播放时自动滚动到当前镜头">
+            <svg><use href="#i-follow"/></svg>跟随播放
+          </button>
+          <button id="find" aria-expanded="false" title="查找镜头（/）" aria-label="查找镜头"><svg><use href="#i-find"/></svg></button>
+        </div>
+        <div id="filter" hidden><input type="search" id="query" aria-label="搜索镜头" placeholder="搜镜号、场景、动作或歌词"></div>
+        <div id="list"></div>
+      </aside>
+    </div>
+    <audio id="audio" preload="auto"></audio>
+    <dialog id="guide" aria-label="操作说明">
+      <form method="dialog">
+        <h2>听审操作</h2>
+        <button aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+      </form>
+      <dl>
+        <dt>播放或暂停</dt><dd>空格</dd>
+        <dt>上一镜、下一镜</dt><dd>←　→</dd>
+        <dt>跳到本镜动作落点</dt><dd>H</dd>
+        <dt>循环本镜</dt><dd>L</dd>
+        <dt id="guideMode">切换定帧与成片</dt><dd>V</dd>
+        <dt>查找镜头</dt><dd>/</dd>
+      </dl>
+      <p>拖动波形定位，点镜头下方的菱形标记跳到定帧对应的时刻。入镜与出镜时码按分、秒、帧显示，出镜指向下一镜的第一帧。</p>
+      <p id="guideMedia">定帧和原声已内嵌。切换到成片时读取项目中的轻量版 MP4。</p>
+      <p id="guideLyrics"></p>
+    </dialog>
+  </main>
+  </template>
+  <script id="data" type="application/json">__DATA__</script>
+  <script>/*PLAYER*/</script>
+</body>
+</html>

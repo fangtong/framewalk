@@ -120,7 +120,7 @@ export class City {
         this.people.push({
           x: p.x,
           z: p.z,
-          top: p.y + s * (a.isCub ? 2.09 : 3.23),
+          top: p.y + s * (a.height ?? (a.isCub ? 2.09 : 3.23)),
           bottom: p.y,
           hx: s * (a.isCub ? 0.929 : 0.724),
           hz: s * (a.isCub ? 0.627 : 0.695),
@@ -159,9 +159,14 @@ export class City {
       if (b.top > lo + eps && b.bottom < hi - eps && this.touches(b, x, z, r)) return true;
     return false;
   }
+  support(x,z,limit) {
+    // Check a step under the same footprint as the body. A narrower floor
+    // probe makes slow walkers hit the vertical riser before lifting a foot.
+    return this.floor(x,z,limit,radius);
+  }
   landing(x, z, limit) {
     // A safe floor must fit the player's whole body, not just the eye.
-    const ground = this.floor(x, z, limit);
+    const ground = this.support(x, z, limit);
     if (!Number.isFinite(ground) || this.intersects(x, z, ground + 0.068, ground + EYE + 0.085)) return;
     return ground;
   }
@@ -200,7 +205,7 @@ export class City {
           continue;
         }
         const feet = p.y - EYE,
-          ground = this.floor(x, z, feet + step, 0.185);
+          ground = this.support(x, z, feet + step);
         if (!isFinite(ground) || ground < feet - 3.7) continue;
         const next = Math.max(feet, ground);
         if (this.intersects(x, z, next + 0.063, next + EYE + 0.043)) continue;

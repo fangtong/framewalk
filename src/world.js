@@ -155,7 +155,7 @@ const up = new T.Vector3(0, 1, 0);
 export function instance(n, count, dynamic = false) {
   const geom = unit.clone();
   geom.setAttribute('glow', new T.InstancedBufferAttribute(new Float32Array(count), 1));
-  const mesh = new T.InstancedMesh(geom, n.world.engine.material, count);
+  const mesh = new T.InstancedMesh(geom, n.world.optics?.blocks ?? n.world.engine.material, count);
   mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);
   if (dynamic) {
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -296,6 +296,7 @@ export class Engine {
       new T.BoxGeometry(480, 480, 480),
       shader(GLSL.skyVertex, GLSL.skyFragment, this.U, { side: T.BackSide, depthWrite: false })
     );
+    this.baseSky = this.sky.material;
     this.sky.renderOrder = 1000;
     this.sky.frustumCulled = false;
     this.light = new T.OrthographicCamera(-20, 20, 20, -20, 1, 200);
@@ -350,10 +351,15 @@ export class Engine {
     const { r, U, P, B, light, sky } = this,
       { scene, camera: c, palette: p, span, fx } = world;
     r.info.reset();
+    // Effects belong to the set. Adjacent preloaded sets use the same WebGL
+    // context without changing the current sky, lights or depth of field.
+    sky.material = world.optics?.sky ?? this.baseSky;
+    world.optics?.update(world);
     if (sky.parent !== scene) scene.add(sky);
-    U.time.value = clock;
+    U.time.value = world.freezeAt ?? clock;
     U.dream.value = world.dream || 0;
     if (world.footlights) U.footlights.value.copy(world.footlights);
+    else U.footlights.value.set(0, 0, 0);
     U.shadowStrength.value = world.shadow;
     U.hazeStart.value = world.haze[0];
     U.hazeEnd.value = world.haze[1];
@@ -396,6 +402,14 @@ export class Engine {
     }
     r.setRenderTarget(this.main);
     r.render(scene, c);
+    // An in-world dissolve uses this same camera before any caption or bloom
+    // pass. Give it a second lighting pass too, so the cast shadow fades.
+    if (world.composite) world.composite(this, () => {
+      scene.overrideMaterial = this.depth;
+      r.setRenderTarget(this.sun);
+      r.render(scene, light);
+      scene.overrideMaterial = null;
+    });
     if (letters) letters.draw(r);
     this.quad.material = this.blur;
     B.src.value = this.main.texture;
@@ -408,7 +422,7 @@ export class Engine {
     B.extract.value = false;
     r.setRenderTarget(this.b2);
     r.render(this.quad, this.ortho);
-    this.quad.material = this.post;
+    this.quad.material = world.optics?.post ?? this.post;
     P.src.value = this.main.texture;
     P.foreground.value = !!letters?.active;
     P.glare.value = this.b2.texture;

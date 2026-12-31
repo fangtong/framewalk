@@ -1,6 +1,7 @@
 import { openFilm } from './browser.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { sites } from '../src/visit.js';
+import { films } from '../src/film.js';
 const width = +(process.env.WIDTH || 848);
 const selected = process.argv.slice(2);
 const { page, browser, errors } = await openFilm(width, 1, 'test=1');
@@ -8,7 +9,14 @@ try {
   await mkdir('.renders', { recursive: true });
   await mkdir('assets/places', { recursive: true });
   await page.waitForFunction(() => window.tour);
-  const list = selected.length ? selected : [...sites.keys()];
+  const list = selected.length
+    ? [
+        ...new Set(
+          selected.flatMap((id) => (films[id]?.destinations ?? films[id]?.ids)?.filter((k) => sites.has(k)) ?? [id])
+        ),
+      ]
+    : [...sites.keys()];
+  const invalid = [];
   for (const id of list) {
     const data = await page.evaluate((id) => {
       const t = window.tour;
@@ -32,12 +40,17 @@ try {
       };
     }, id);
     console.log(id, data.name, data.first, data.p.join('/'), data.blocked ? 'blocked' : 'ok');
-    if (Number.isFinite(+id) && data.blocked) throw Error('Obstructed starting position in ' + data.name);
+    if (Number.isFinite(+id) && data.blocked) {
+      invalid.push([id, data.name]);
+      continue;
+    }
     if (process.env.SAVE !== '0' && Number.isFinite(+id))
       await writeFile('assets/places/' + id + '.webp', Buffer.from(data.thumb, 'base64'));
     await writeFile('.renders/visit-' + id + '.jpg', Buffer.from(data.shot, 'base64'));
-    if (selected.length) await page.screenshot({ path: '.renders/hud-' + id + '.jpg', quality: 92, type: 'jpeg' });
+    if (selected.includes(String(id)))
+      await page.screenshot({ path: '.renders/hud-' + id + '.jpg', quality: 92, type: 'jpeg' });
   }
+  if (invalid.length) throw Error('Obstructed starting positions: ' + JSON.stringify(invalid));
   if (errors.length) throw Error(errors.join(' '));
 } finally {
   await browser.close();

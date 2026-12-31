@@ -7,12 +7,17 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { resolve, dirname } from 'node:path';
 import { films } from '../src/film.js';
+import { buildSound } from './school-audio.mjs';
+import { springAudio, springVocals } from './spring-audio.mjs';
 const story = process.env.STORY === 'midnight' ? 'zt' : process.env.STORY || 'spring';
-if (!['spring', 'zt', 'full'].includes(story)) throw Error('STORY must be spring, zt or full');
+if (!['spring', 'zt', 'full', 'sun'].includes(story))
+  throw Error('STORY must be spring, zt, full or sun');
 process.env.STORY = story;
-const night = story !== 'spring',
+const sun = story === 'sun',
+  night = !sun && story !== 'spring',
   long = story === 'full';
-const { title, duration, sound } = films[story];
+const { duration, sound } = films[story];
+const title = films[story].title;
 const width = +(process.env.WIDTH || (long ? 1280 : 1920)),
   height = (width * 9) / 16;
 const fps = +(process.env.FPS || 60),
@@ -38,22 +43,28 @@ const codec = process.env.CODEC || 'avc1.64002a';
 const compact = long && process.env.COMPACT !== '0';
 const hevc = codec.startsWith('hvc'),
   rate = (compact ? 34 : +(process.env.RATE || (long ? 5.3 : width <= 1280 ? 5.9 : 35))) * 1000000;
-const name = long ? '荒诞乐园-完整版-轻量版' : title + (width <= 1280 ? '-轻量版' : '');
+const name = long ? '荒诞乐园-完整版-轻量版' : title + (width <= 1280 || compact ? '-轻量版' : '');
 const out = resolve(process.env.OUTPUT || '.renders/' + name + '.mp4');
-const audio = resolve(process.env.AUDIO || (night ? 'assets/' + sound : 'assets/spring.mp3'));
+const audio = resolve(
+  process.env.AUDIO || (sun ? buildSound() : night ? 'assets/' + sound : springAudio)
+);
 const offset = +(process.env.OFFSET || 0);
-const passThrough = night && !process.env.AUDIO && offset === 0 && start === 0 && end === duration;
+const passThrough =
+  (sun || night || (story === 'spring' && springVocals)) &&
+  !process.env.AUDIO && offset === 0 && start === 0 && end === duration;
 const path = out + (hevc ? '.hevc.tmp' : '.h264.tmp');
 await mkdir(dirname(out), { recursive: true });
 await stat(audio);
-const { page, browser, errors } = await openFilm(width, 2);
+const { page, browser, errors } = await openFilm(width, +(process.env.QUALITY || 2));
 const file = await open(path, 'w');
 const started = Date.now();
 let markers;
 try {
-  const { chapters } = await page.evaluate(() => window.timeline);
+  const { markers: chapters } = await page.evaluate(() => window.timeline);
   markers = chapters
-    .filter(([s], j) => night || j === 0 || [1, 6, 8, 11, 14, 17, 18, 22, 24, 25, 26, 28, 29, 30].includes(j))
+    .filter(
+      ([s], j) => sun || night || j === 0 || [1, 6, 8, 11, 14, 17, 18, 22, 24, 25, 26, 28, 29, 30].includes(j)
+    )
     .filter(([s]) => s < end);
   console.log(width, height, codec, rate, fps, total, 'frames');
   const chunkLength = 60;
@@ -234,8 +245,9 @@ const args = [
   ...(hevc && !compact ? ['-tag:v', 'hvc1'] : []),
   ...(passThrough
     ? ['-c:a', 'copy']
-    : ['-af', 'apad', '-t', String(total / fps), '-c:a', 'aac', '-ar', '48000', '-b:a', '256k']),
-  ...(passThrough ? ['-movie_timescale', '44100', '-metadata', 'comment=音乐《荒诞乐园》 · ZT'] : []),
+    : ['-af', 'apad', '-t', String(total / fps), '-c:a', 'aac', '-ar', '48000', '-b:a', sun ? '320k' : '256k']),
+  ...(passThrough ? ['-movie_timescale', sun ? '48000' : '44100'] : []),
+  ...(passThrough && night ? ['-metadata', 'comment=音乐《荒诞乐园》 · ZT'] : []),
   '-movflags',
   '+faststart',
   '-metadata',

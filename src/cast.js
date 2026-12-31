@@ -12,7 +12,7 @@ const INK = 0x332037,
   SKIN = 0xffdbb3;
 
 // Both puppets face +Z. Their origin is midway between the feet.
-function face(n, z, y, delta, bot) {
+export function face(n, z, y, delta, bot) {
   const open = n.node(0, y, z),
     smile = n.node(0, y, z),
     blink = n.node(0, y, z),
@@ -58,11 +58,11 @@ function face(n, z, y, delta, bot) {
       worry.box(d * delta, 2.22 * a, 0.062, a * 2.641, 0.518 * a, 0.028, INK, 0, 0, -d * 0.369);
       worry.box(d * (delta + 1.06 * a), -1.28 * a, 0.061, 0.75 * a, 0.716 * a, 0.026, 0x89f3ff, 0, 0, 0, 0.925);
     }
-  return (t, happy, worried, asleep) => {
+  return (t, happy, worried, asleep, downturned = false) => {
     const closing = asleep || mod(t + (bot ? 1.17 : 0), 3.51) < 0.12;
     if (worry) {
       worry.visible = worried && !happy && !asleep;
-      mouth.rotation.z = worry.visible ? Math.PI : 0;
+      mouth.rotation.z = worry.visible || downturned ? Math.PI : 0;
     }
     blink.visible = closing;
     open.visible = !happy && !closing;
@@ -95,7 +95,7 @@ export function star(n, x, y, z, s, c = 0xffd155, e = 0.7) {
     .box(x, y, z, s, s * 0.42, s * 0.44, c, 0, 0, 0, e)
     .box(x, y, z + s * 0.14, s * 0.7, s * 0.7, s * 0.32, c, 0, 0, 0.785, e);
 }
-function girl(node) {
+export function girl(node, detachableBag = false, plaits = false) {
   const body = node.node(),
     head = body.node(0, 1.83, 0),
     hair = [],
@@ -153,13 +153,30 @@ function girl(node) {
     const lock = head.node(s * 0.777, 0.476, -0.31);
     hair.push(lock);
     lock.box(0, 0, 0, 0.51, 0.34, 0.57, NAVY).box(s * 0.089, -0.122, 0.172, 0.295, 0.108, 0.31, 0xffb636);
-    for (let j = -1; j <= 1; j++) {
-      const len = 1.72 + j * 0.118;
-      lock
-        .box(s * j * 0.145, -len / 2 - 0.16, 0, 0.162, len, 0.453, tint(HAIR, 1.01 - j * 0.1))
-        .box(s * j * 0.145, -len - 0.18, 0, 0.166, 0.25, 0.446, HONEY)
-        .box(s * j * 0.145, -len - 0.37, 0.013, 0.141, 0.146, 0.353, CREAM);
-    }
+    // The moving satchel needs a flexible lock. Leave the classic one-piece
+    // hairstyle in other productions unchanged.
+    if (plaits) {
+      const mid = lock.node(0, -0.811, 0),
+        end = mid.node(0, -0.596, 0);
+      lock.joints = [mid, end];
+      for (let j = -1; j <= 1; j++) {
+        const c = tint(HAIR, 1.01 - j * 0.1),
+          left = 1.72 + j * 0.118 + 0.16 - 1.407;
+        lock.box(s * j * 0.145, -0.524, 0, 0.162, 0.758, 0.453, c);
+        mid.box(s * j * 0.145, -0.301, 0, 0.162, 0.748, 0.453, c);
+        end
+          .box(s * j * 0.145, -0.5 * left + 0.025, 0, 0.162, left + 0.143, 0.453, c)
+          .box(s * j * 0.145, -left - 0.02, 0, 0.166, 0.25, 0.446, HONEY)
+          .box(s * j * 0.145, -left - 0.21, 0.013, 0.141, 0.146, 0.353, CREAM);
+      }
+    } else
+      for (let j = -1; j <= 1; j++) {
+        const len = 1.72 + j * 0.118;
+        lock
+          .box(s * j * 0.145, -len / 2 - 0.16, 0, 0.162, len, 0.453, tint(HAIR, 1.01 - j * 0.1))
+          .box(s * j * 0.145, -len - 0.18, 0, 0.166, 0.25, 0.446, HONEY)
+          .box(s * j * 0.145, -len - 0.37, 0.013, 0.141, 0.146, 0.353, CREAM);
+      }
     const leg = body.node(s * 0.224, 0.837, 0);
     feet.push(leg);
     leg
@@ -210,8 +227,10 @@ function girl(node) {
     );
   }
   body.box(0, 0.615, 0, 1.203, 0.09, 0.967, 0xf29031).box(0, 0.55, 0, 1.184, 0.079, 0.945, CREAM);
-  body.box(0, 1.26, -0.448, 0.744, 0.798, 0.399, 0x803933).box(0, 1.468, -0.622, 0.79, 0.369, 0.221, 0xf39336);
-  heart(body, 0, 1.276, -0.761, 0.052, 0xffc044);
+  if (!detachableBag) {
+    body.box(0, 1.26, -0.448, 0.744, 0.798, 0.399, 0x803933).box(0, 1.468, -0.622, 0.79, 0.369, 0.221, 0xf39336);
+    heart(body, 0, 1.276, -0.761, 0.052, 0xffc044);
+  }
   const tail = body.node(0, 0.84, -0.416);
   for (let j = 0; j < 6; j++) {
     const side = 0.282 + 0.074 * (3 - abs(3 - j));

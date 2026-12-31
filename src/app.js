@@ -1,4 +1,5 @@
-import { Film, films } from './film.js';
+import { capture } from './capture.js';
+import { Film, films, movieFor } from './film.js';
 import { Engine } from './world.js';
 import { Tour } from './roam.js';
 import { sites, MAIN } from './visit.js';
@@ -7,39 +8,50 @@ const canvas = document.querySelector('canvas');
 const params = new URLSearchParams(location.search);
 
 if (params.has('capture')) {
-  // Clock-free path for deterministic offline rendering and frame inspection.
-  const movie = films[params.get('story')] || films.spring;
-  const { duration, chapters } = movie;
-  const maxWidth = movie === films.full ? 1280 : 1920;
-  const film = (window.film = new Film(
-    canvas,
-    Math.min(maxWidth, Number(params.get('w') || maxWidth)),
-    Number(params.get('q') || 2),
-    null,
-    movie
-  ));
-  window.render = (t) => film.render(Math.max(0, Math.min(duration, t)));
-  window.timeline = { duration, chapters };
+  capture(canvas, params);
 } else {
   try {
     const engine = new Engine(canvas, 640, 0);
     const tour = new Tour(engine, canvas, watch);
-    function watch(story, at = 0) {
+    function watch(story, at = 0, options) {
       if (story === 'midnight') story = 'zt';
+      if (story === 'school') story = 'sun';
       tour.leave();
-      player(engine, story, at, (id, continuing) => {
-        // Keep the very same audio element and playback position when a
-        // listener steps out of the movie and into the set.
-        tour.music = !!continuing;
-        tour.movieTrack = continuing;
-        if (continuing) tour.track = continuing;
-        tour.enter(sites.has(id) ? id : id >= 100 ? 102 : MAIN);
-      });
+      player(
+        engine,
+        story,
+        at,
+        (id, continuing, back) => {
+          // Keep the very same audio element and playback position when a
+          // listener steps out of the movie and into the set.
+          tour.music = !!continuing;
+          tour.movieTrack = continuing;
+          if (continuing) tour.track = continuing;
+          tour.enter(sites.has(id) ? id : MAIN, null, back);
+          if (back.openMap) tour.openPanel('atlas');
+        },
+        options
+      );
     }
-    const where = Number(params.get('place') || document.body.dataset.home);
-    if (params.has('film'))
-      watch(['midnight', 'zt', 'full'].includes(params.get('film')) ? params.get('film') : 'spring');
-    else tour.enter(sites.has(where) ? where : MAIN);
+    // A link can open a map location or a frame on the film clock.
+    const home = Number(document.body.dataset.home);
+    const entry = movieFor(home) ?? films.spring;
+    const film = params.get('film');
+    const requested = Object.hasOwn(films, film) ? film : document.body.dataset.story || entry.world;
+    const key = films[requested].film || requested;
+    const selected = films[key];
+    const place = params.get('place');
+    const named = selected.places?.findIndex((p) => p.id === place) ?? -1;
+    const where = named >= 0 ? (selected.destinations || selected.ids)[named] : Number(place || home);
+    const at = Number(params.get('t'));
+    const timed = params.has('t') && Number.isFinite(at);
+    if (film || timed) watch(key, timed ? Math.max(0, Math.min(selected.duration, at)) : 0, { paused: timed });
+    else {
+      const target = sites.has(where) ? where : home;
+      const edition =
+        selected.places && (selected.ids.includes(target) || target === selected.home) ? key : undefined;
+      tour.enter(target, null, null, edition);
+    }
     if (params.has('test')) window.tour = tour;
   } catch (error) {
     console.error(error);
@@ -48,7 +60,7 @@ if (params.has('capture')) {
   }
 }
 
-function player(engine, story, initialTime, explore) {
+function player(engine, story, initialTime, explore, options = {}) {
   const movie = films[story],
     { duration, chapters } = movie;
   const stage = $('stage'),
@@ -61,26 +73,40 @@ function player(engine, story, initialTime, explore) {
   document.body.classList.remove('exploring');
   document.body.classList.add('film-mode');
   const tall = matchMedia('(max-aspect-ratio:4/5) and (min-height:540px)');
-  $('phone-name').textContent = story === 'spring' ? movie.title : '荒诞乐园';
-  $('phone-version').textContent =
-    story === 'spring' ? '体素动画 · 1′31″' : story === 'full' ? 'ZT · 完整版 · 3′11″' : 'ZT · 短版 · 30 秒';
+  const night = movie === films.zt || movie === films.full;
+  $('phone-name').textContent = night ? '荒诞乐园' : movie.title;
+  $('phone-version').textContent = movie === films.sun
+    ? '再听一遍 · 2′42″'
+    : story === 'spring'
+      ? '体素动画 · 1′31″'
+      : story === 'full'
+        ? 'ZT · 完整版 · 3′11″'
+        : 'ZT · 短版 · 30 秒';
   stage.setAttribute('aria-label', movie.title);
   stage.dataset.cut = story;
   canvas.setAttribute('aria-label', '播放《' + movie.title + '》');
   seek.max = duration;
-  $('switch-cut').hidden = !movie.lyrics;
-  $('switch-cut').textContent = story === 'full' ? '播放短版 · 30 秒' : '播放完整版 · 3′11″';
+  $('switch-cut').hidden = !night && !movie.places;
+  $('switch-cut').textContent = movie.places
+    ? '场景地图'
+    : story === 'full'
+      ? '播放短版 · 30 秒'
+      : '播放完整版 · 3′11″';
   $('cc').hidden = !movie.lyrics;
   track.pause();
   track.loop = false;
-  track.muted = false;
+  track.muted = !!options.muted;
   track.volume = 1;
   track.currentTime = initialTime;
   const controller = new AbortController();
   const listen = (el, type, fn) => el.addEventListener(type, fn, { signal: controller.signal });
   engine.resize(width(), innerWidth < 700 ? 0 : 1);
   const film = new Film(canvas, width(), 1, engine, movie);
-  const original = track.src;
+  const original = track.getAttribute('src');
+  function restoreTrack() {
+    if (original) track.src = original;
+    else track.removeAttribute('src');
+  }
   if (params.has('test')) window.playerFilm = film;
   let time = initialTime,
     lastTick = 0,
@@ -116,11 +142,14 @@ function player(engine, story, initialTime, explore) {
   function syncIcons() {
     $('playIcon').style.display = playing ? 'none' : '';
     $('pauseIcon').style.display = playing ? '' : 'none';
-    $('soundOn').style.display = track.muted ? 'none' : '';
-    $('soundOff').style.display = track.muted ? '' : 'none';
-    $('hint').hidden = !track.muted || hideHint;
+    const hasAudio = track.hasAttribute('src');
+    const muted = track.muted || !hasAudio;
+    $('soundOn').style.display = muted ? 'none' : '';
+    $('soundOff').style.display = muted ? '' : 'none';
+    $('hint').hidden = !hasAudio || !track.muted || hideHint;
     $('loop').setAttribute('aria-pressed', String(loop));
-    $('volume').setAttribute('aria-pressed', String(!track.muted));
+    $('volume').setAttribute('aria-pressed', String(!muted));
+    $('volume').disabled = !hasAudio;
     $('cc').setAttribute('aria-pressed', String(film.showLyrics));
   }
   function stamp(t) {
@@ -212,7 +241,7 @@ function player(engine, story, initialTime, explore) {
     if ($('readout').textContent !== value) $('readout').textContent = value;
   }
   function startMusic() {
-    if (time >= track.duration) return;
+    if (!track.hasAttribute('src') || time >= track.duration) return;
     if (Math.abs(track.currentTime - time) > 0.053) track.currentTime = time;
     const gen = ++token;
     track.play().catch((error) => {
@@ -248,7 +277,7 @@ function player(engine, story, initialTime, explore) {
       draw();
       // Prebuild the next set off the critical frame whenever the browser has time.
       const next = chapters[section + 1];
-      if (!loading && next && next[0] - time < 1.292 && !film.cache.has(section + 1)) {
+      if (!loading && next && next[0] - time < 1.292 && !film.cache.has(film.cacheKey(section + 1))) {
         const current = section;
         loading = true;
         (window.requestIdleCallback || window.setTimeout)(() => {
@@ -305,6 +334,10 @@ function player(engine, story, initialTime, explore) {
     wake();
   }
   function sound() {
+    if (!track.hasAttribute('src')) {
+      note('静音预览 · 点音符载入本地录音');
+      return;
+    }
     track.muted = !track.muted;
     hideHint = true;
     if (!track.muted && playing && track.paused) startMusic();
@@ -331,12 +364,12 @@ function player(engine, story, initialTime, explore) {
     if (localURL) URL.revokeObjectURL(localURL);
     localURL = null;
     film.showLyrics = true;
+    restoreTrack();
     syncIcons();
-    track.src = original;
     picker.value = '';
     track.load();
     jump(0);
-    note('已恢复动画配乐');
+    note(original ? '已恢复动画配乐' : '已恢复静音预览');
   }
   async function load(file) {
     if (!file) return;
@@ -373,7 +406,8 @@ function player(engine, story, initialTime, explore) {
   }
   $('bar').hidden = false;
   $('visit').hidden = false;
-  function leavePlayer(next) {
+  function leavePlayer(next, openMap = false) {
+    const back = { time, story, openMap, paused: !playing, muted: track.muted };
     const continuing = !next && playing && !track.paused && !track.muted && !localURL ? track : null;
     if (continuing) {
       playing = false;
@@ -385,7 +419,7 @@ function player(engine, story, initialTime, explore) {
     clearTimeout(noticeTimer);
     if (localURL) {
       URL.revokeObjectURL(localURL);
-      track.src = original;
+      restoreTrack();
       picker.value = '';
     }
     $('switch-cut').hidden = true;
@@ -395,10 +429,11 @@ function player(engine, story, initialTime, explore) {
     const id = movie.ids[film.index];
     film.clear();
     if (next) player(engine, next, 0, explore);
-    else explore(id, continuing);
+    else explore(id, continuing, back);
   }
   $('visit').onclick = () => leavePlayer();
-  $('switch-cut').onclick = () => leavePlayer(story === 'full' ? 'zt' : 'full');
+  $('switch-cut').onclick = () =>
+    movie.places ? leavePlayer(null, true) : leavePlayer(story === 'full' ? 'zt' : 'full');
   $('cc').onclick = toggleCaptions;
   $('play').onclick = toggle;
   $('volume').onclick = sound;
@@ -490,5 +525,6 @@ function player(engine, story, initialTime, explore) {
   draw();
   syncIcons();
   wake();
-  play();
+  if (!options.paused) play();
+  if (!original) note('静音预览 · 点音符载入本地录音');
 }

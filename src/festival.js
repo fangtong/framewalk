@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import { canvas, PI, TAU, sin, cos, smooth, out, pop, mix, clip, abs, range, floor, max } from './world.js';
 import { duo, heart, mini } from './cast.js';
 import { mono, glyph, words, colors, dots } from './type.js';
@@ -57,9 +58,9 @@ export function choir(w) {
     }
     return ring;
   });
-  const text = words(w, '好问题', 0, 4.566, -4.517, 2.987, { start: 0.164, beat: 0.243, motion: 'jump' });
+  const text = words(w, '好问题', 0, 4.566, -4.517, 2.987, { start: lettering(26, 33).slice(4), motion: 'jump' });
   for (let s of [-1, 1])
-    words(w, s === 1 ? '可以' : '当然', s * 4.172, 1.367, -0.142, 1.782, { start: -0.2, beat: 0.123 }).rot(
+    words(w, s === 1 ? '可以' : '当然', s * 4.172, 1.367, -0.142, 1.782, { start: lettering(26, 33).slice(s === 1 ? 2 : 0) }).rot(
       0,
       -s * 0.164,
       s * 0.092
@@ -242,7 +243,7 @@ export function buildUp(w) {
   w.tick((t, p) => {
     const fly = out(t / 0.617),
       pull = smooth(0.287, 1, p);
-    d.flip(init, main, clip((p - 0.188) / 0.781), 0.923);
+    d.flip(init, main, clip((t - 0.795) / 1.774), 0.923);
     lift.at(-11.651 + 16.751 * p, 3.178 - 1.23 * pull, 9.111);
     const x = lift.position.x;
     w.cam(
@@ -267,19 +268,17 @@ export function encore(w) {
   const a = duo(w, 0, 1.379, 7.79, 1.294, 5.17);
   const text = words(w, '我就在这', 0, 7.082, 5.938, 4.211, {
     sign: true,
-    start: 0.01,
-    beat: 0.186,
+    start: lettering(28, 35),
     motion: 'flip',
     custom: () => ({ panel: 0x212343 }),
   });
-  const cards = words(w, '不躲不逃', 0, 6.794, 5.523, 4.18, {
+  const cards = words(w, '不躲不藏不绕不逃', 0, 6.794, 5.523, 2.537, {
     sign: true,
-    start: 1.248,
-    beat: 0.193,
+    start: lettering(28, 36),
     motion: 'turn',
     custom: (i) => ({
       panel: 0x221430,
-      face: i % 2 ? colors[i + 1] : 0xfff3df,
+      face: i % 2 ? colors[(i + 1) % colors.length] : 0xfff3df,
       bottom: i % 2 ? 0xe958bc : 0xffedcf,
     }),
   });
@@ -306,7 +305,7 @@ export function encore(w) {
   w.tick((t, p) => {
     const day = smooth(4.819, 6.282, t),
       entrance = out(t / 0.487),
-      hit = smooth(2.358, 4.944, t),
+      hit = smooth(2.583, 4.354, t),
       race = smooth(2.724, 4.512, t),
       pull = smooth(4.977, 6.415, t);
     w.theme('night', 'day', day);
@@ -330,11 +329,11 @@ export function encore(w) {
         c = 0x4967ac;
       eq[i] = c;
     }
-    d.flip(eq, main, clip((t - 2.691) / 2.454), 0.913);
+    d.flip(eq, main, clip((t - 2.498) / 2.064), 0.913);
     text.visible = t < 1.35;
     cards.visible = t < 2.729;
     text.position.y = 7.082 + 13.142 * smooth(0.917, 1.391, t);
-    cards.position.y = 6.794 + 14.751 * smooth(2.252, 2.738, t);
+    cards.position.y = 6.794 + 14.751 * smooth(2.382, 2.749, t);
     const x = -4.976 + 11.256 * race;
     a.group.position.x = x;
     a.both.forEach((v, i) => {
@@ -349,12 +348,12 @@ export function encore(w) {
       .at(x - 2.71 + 5.395 * hit, 4.626 + 3.907 * sin(PI * hit), 8.852)
       .size(max(0.001, pop((t - 2.573) / 0.461)) * 0.82);
     const az = 0.864 - 0.978 * race,
-      L = 24.866 + 6.433 * entrance + 13.737 * sin(PI * race) + 8.594 * hit + 35.976 * pull;
+      L = 24.866 + 6.433 * entrance + 13.737 * sin(PI * race) + 15.794 * hit + 28.776 * pull;
     w.cam(
       x * (1 - pull) + sin(az) * L,
       6.683 + 4.283 * pull,
       5.195 + cos(az) * L,
-      x * 0.627 * (1 - pull),
+      x * 0.627 * (1 - pull) * (1 - race),
       5.555 + 2.385 * pull + 1.722 * race * (1 - pull),
       4.677 - 8.228 * pull,
       34.661,

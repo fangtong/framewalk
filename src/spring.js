@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import { PI, TAU, max, clip, smooth, out, pop, sin, cos, abs, mix, range, pick, floor } from './world.js';
 import { actor, duo, mini } from './cast.js';
 import { words, glyph, colors } from './type.js';
@@ -36,8 +37,7 @@ export function spring(w) {
     flowers(w, i * 4.17, 0.002, 0.5, 7.28, 3.36, 255);
     flowers(w, i * 4.842, 0, 2.87, 6.79, 1.448, 152, 0.67);
     const txt = words(w, i === 1 ? '可以' : '当然', i * 5.41, 1.849, -0.072, 2.61, {
-      start: i === 1 ? 0.72 : 0.43,
-      beat: 0.136,
+      start: lettering(1, 0).slice(i === 1 ? 2 : 0),
       lit: 0.53,
       depth: 0.238,
     });
@@ -51,13 +51,17 @@ export function spring(w) {
   balloon(w, 8.859, 5.686, -14, 1.09);
   balloon(w, -3.21, 7.109, -18, 0.826, 0xec9422);
   balloon(w, 15.18, 3.721, -17, 0.75, 0xee6c78);
+  const question = words(w, '好问题', 0, 4.8, -0.43, 1.92, {
+    start: lettering(1, 0, 0.145).slice(4), motion: 'rise', lit: 0.54, bottom: 0xffbb71,
+  });
   const a = duo(w, 0, 0.014, 1.217, 0.88, 2.481);
   confetti(w, 'petals', 248, [26, 13, 16], [0, 4, -1.7]);
   confetti(w, 'light', 89);
   w.tick((t, p) => {
     const enter = out(t / 0.967),
-      crane = smooth(1.17, 2.32, t),
-      push = smooth(1.66, 2.34, t);
+      crane = smooth(1.428, 2.373, t),
+      push = smooth(2.092, 2.339, t);
+    question.rotation.y = 1.044 * crane;
     const dist = mix(11.24, 19.171, enter) - 13.57 * push;
     const az = mix(-0.405, -0.02, enter) + crane * 1.157;
     w.cam(
@@ -223,19 +227,17 @@ export function market(w) {
   flags(w, 0, 12.937, 3.737, 16.15, 1.274, 26);
   const upper = words(w, '当然可以', 0, 6.864, -6.837, 2.921, {
     sign: true,
-    start: -0.07,
-    beat: 0.156,
+    start: lettering(3, 1),
     motion: 'turn',
   });
   words(w, '好问题', 0, 4.72, -7.859, 2.95, {
     sign: true,
-    start: 1.09,
-    beat: 0.254,
+    start: lettering(3, 1).slice(4),
     motion: 'flip',
     custom: (i) => ({ panel: [0xde4641, 0xd23b77, 0x207298][i] }),
   });
   const led = w.node(0, 8.855, -8.209);
-  dots(led, '我在这里', 0, 0, 0, 3.235, { res: 18, on: 0xffee77, off: 0x415486 });
+  dots(led, '我就在这', 0, 0, 0, 3.235, { res: 18, on: 0xffee77, off: 0x415486 });
   for (let j = 0; j < 18; j++)
     mini(w, (j % 2 ? -1 : 1) * r(2.59, 4.163), 0, r(-7.02, 5.62), r(0.391, 0.916), 0xf4814b);
   for (let side of [-1, 1]) {
@@ -286,7 +288,7 @@ export function market(w) {
     bal.position.y = 1.37 + rise * 5.5;
     bal.rotation.z = 0.828 + 0.127 * sin(t * 4) - rise * 1.821;
     upper.position.y = 6.521 + out((t - 0.847) / 0.764) * 12;
-    led.size(max(0.001, pop((t - 1.939) / 0.427)));
+    led.size(max(0.001, pop((t - 2.273) / 0.352)));
     w.cam(
       -1.734 + 2.26 * follow + 2.133 * rise,
       3.153 + 4.76 * rise,
@@ -309,13 +311,18 @@ export function gates(w) {
   windmill(w, 3, 0, -31, 2.358);
   const lanes = [
     ['不', '躲'],
+    ['不', '藏'],
+    ['不', '绕'],
     ['不', '逃'],
-    ['不', '慌'],
   ];
-  for (let i = 0; i < 3; i++) {
-    let z = -i * 11;
+  // The four walls pass the camera on successive pairs of syllables.
+  const gatesAt = lettering(4, 3, 0);
+  for (let i = 0; i < lanes.length; i++) {
+    const z = 14.22 - 21.5 * gatesAt[i * 2 + 1] - 10.2;
     for (let s of [-1, 1]) {
-      let g = w.node(s * 3.331, 0, z);
+      const g = w.node(s * 3.331, 0, z);
+      const beat = gatesAt[i * 2 + 1];
+      w.tick((t) => { g.position.x = s * (3.331 + 5.5 * smooth(beat + 0.045, beat + 0.25, t)); });
       g.box(0, 2.79, 0, 4.662, 5.58, 1.33, 0x156f42);
       for (let j = 0; j < 430; j++)
         g.box(
@@ -330,15 +337,15 @@ export function gates(w) {
       for (let j = 0; j < 7; j++) bush(g, (j - 3) * 0.691, 5.611, 0, 0.69, j % 2 ? petals : green);
       glyph(g, lanes[i][s === 1 ? 1 : 0], 0, 2.876, 0.891, 3.69, {
         stroke: false,
-        face: s === 1 ? [0x96e0ff, 0xe49bff, 0xff9cb2][i] : 0xfff9d7,
-        bottom: s === 1 ? [0x2789f1, 0x9b4bce, 0xf73755][i] : 0xfff4cf,
+        face: s === 1 ? [0x96e0ff, 0xe49bff, 0xff9cb2, 0xffdb72][i] : 0xfff9d7,
+        bottom: s === 1 ? [0x2789f1, 0x9b4bce, 0xf73755, 0xf78d35][i] : 0xfff4cf,
         lit: 0.57,
         led: true,
       });
       tree(w, s * 8.69, 0, z - 2.159, 1.416, i % 2 ? green : peaches, 0.425);
       flowers(w, s * 3.942, 0.006, z + 0.979, 5.549, 1.95, 173, 1.28);
       for (let j = 0; j < 3; j++) {
-        lamp(w, s * 2.395, 0, z - 2.366 - j * 2.42, 0.78);
+        lamp(w, s * 5.804, 0, z - 2.366 - j * 2.42, 0.64);
         bush(w, s * 2.673, 0, z - 3.506 - j * 2.34, 0.933);
       }
     }
@@ -350,13 +357,13 @@ export function gates(w) {
   const b = actor(w, 'cub', 0, 2, 2, 1.429);
   confetti(w, 'petals', 323, [15, 10, 43], [0, 4, -10]);
   w.tick((t, p) => {
-    let z = 14.22 - 35.104 * p;
+    let z = 14.22 - 21.5 * t;
     const hop = out(t / 0.346);
     b.root.at(0, 1.07 + 8 * hop, 1.021);
     b.air = 1;
     b.root.rotation.z = t * 2.62;
     w.cam(0.355 * sin(8 * t), 2.21 + 0.274 * sin(t * 6.116), z, 0, 2.219, z - 11.7, 49, 0.086 * sin(t * 6.25));
-    w.fx.streak = 0.546 + 0.498 * sin(p * 3 * PI) ** 2;
+    w.fx.streak = 0.18 + 0.382 * sin(p * 4 * PI) ** 2;
     w.fx.flash = 0.84 * smooth(0.877, 1, p);
   });
 }
@@ -384,8 +391,9 @@ export function freefall(w) {
   }
   const field = w.node(0, 0.193, 0).rot(-PI / 2);
   glyph(field, '你', 0, 0, 0, 12.117, { led: true, stroke: false, face: 0xff9446, bottom: 0xd55c1e, lit: 0.23 });
-  const layers = Array.from('接住', (c, i) => {
-    const n = w.node(0, 23.29 - 8.89 * i, 0).rot(-PI / 2);
+  const passAt = lettering(5, 4, 0);
+  const layers = Array.from('稳稳地接住', (c) => {
+    const n = w.node().rot(-PI / 2);
     glyph(n, c, 0, 0, 0, 5.757, {
       face: 0xfffafa,
       bottom: 0xfffded,
@@ -430,8 +438,11 @@ export function freefall(w) {
     a.g.root.rotation.z = 0.39;
     a.b.root.rotation.z = -0.45;
     layers.forEach((n, i) => {
-      n.position.x = 2.641 + smooth(0.203 + i * 0.337, 0.404 + i * 0.337, p) * 15;
-      n.size(max(0.001, i === 0 ? 1 : pop((p - 0.219) / 0.179)));
+      const age = t - passAt[i];
+      const away = smooth(passAt[i + 1] - 0.16, passAt[i + 1] - 0.012, t);
+      n.visible = age > -0.16 && away < 1;
+      n.at(2.7 + away * 8.91, altitude - 14 + clip(age * 2) * 2, 0);
+      n.size(max(0.001, pop((age + 0.16) / 0.276) * 0.778));
       n.rotation.z = 0.107 * sin(t * 3 + i);
     });
     w.cam(0.867 * sin(p * 4), altitude, 1.754, 0, 0, 0, 37, 0.177 * cos(1.24 * PI * p));

@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import {
   T,
   PI,
@@ -91,9 +92,9 @@ export function musicPark(w) {
     for (let k = 0; k < 10; k++) n.box(0, 0.316, -1.59 - k * 1.083, 2.18, 0.091, 0.37, 0xffeee4, 0, 0, 0, 0.625);
     return n;
   });
-  words(w, '当然可以', 0, 6.774, -3.767, 2.328, { sign: true, start: -0.01, beat: 0.36, motion: 'flip' });
-  const line = words(w, '当然可以', 0, 3.846, -3.453, 2.35, { start: 0.027, beat: 0.222, motion: 'fly' });
-  words(w, '好问题', 0, 3.71, -2.562, 2.884, { start: 1.112, beat: 0.207, motion: 'jump' });
+  words(w, '当然可以', 0, 6.774, -3.767, 2.328, { sign: true, start: lettering(14, 17), motion: 'flip' });
+  const line = words(w, '当然可以', 0, 3.846, -3.453, 2.35, { start: lettering(14, 17, 0.07), motion: 'fly' });
+  words(w, '好问题', 0, 3.71, -2.562, 2.884, { start: lettering(14, 17).slice(4), motion: 'jump' });
   for (let i = 0; i < 23; i++)
     for (let j = 0; j < 8; j++) {
       let x = (i - 11) * 0.917,
@@ -105,7 +106,7 @@ export function musicPark(w) {
   confetti(w, 'party', 399);
   w.tick((t, p) => {
     const e = smooth(0.047, 1.359, t),
-      fly = smooth(1.522, 2.89, t);
+      fly = smooth(1.726, 2.187, t);
     line.position.y = 3.694 - 6.224 * smooth(0.874, 1.322, t);
     line.visible = t < 1.36;
     a.g.happy = true;
@@ -223,26 +224,26 @@ export function stadium(w) {
     sign: true,
     custom: () => ({ panel: 0xffc61e, face: 0x184999, bottom: 0x074cbd, bulbs: false }),
   });
-  const art = words(cards, '我在这', 0, 1.983, 0.148, 1.315, { sign: true });
+  const art = words(cards, '我就在这', 0, 1.553, 0.148, 1.105, { sign: true });
   confetti(w, 'party', 373, [51, 17, 23], [0, 7, 3]);
   w.tick((t, p) => {
     const orbit = smooth(0.176, 1.163, t),
       pull = smooth(0.049, 0.842, t),
-      rush = smooth(2.188, 3.338, t);
+      rush = smooth(2.805, 4.205, t);
     solo.happy = true;
     solo.air = 1;
     solo.root.position.y = 0.643 + abs(sin(7.5 * t)) * 0.481;
     solo.root.rotation.x = -1.039 * (1 - orbit);
-    if (t < 1.354) d.flip(init, one, clip((t - 0.454) / 0.849), 0.734);
-    else d.flip(one, two, clip((t - 1.354) / 0.766), 0.716);
-    cards.visible = t > 2.54;
-    cards.size(max(0.001, pop((t - 2.54) / 0.53)));
-    placard.rotation.y = (1 - out((t - 2.651) / 0.548)) * PI;
-    placard.visible = t > 2.653 && t < 3.283;
-    art.visible = t > 3.226;
+    if (t < 1.838) d.flip(init, one, clip((t - 1.025) / 0.806), 0.789);
+    else d.flip(one, two, clip((t - 1.838) / 0.884), 0.782);
+    cards.visible = t > 3.215;
+    cards.size(max(0.001, pop((t - 3.215) / 0.39)));
+    placard.rotation.y = (1 - out((t - 3.315) / 0.39)) * PI;
+    placard.visible = t > 3.315 && t < 3.934;
+    art.visible = t > 3.81;
     a.set({ happy: true, wave: 1 });
     let angle = mix(1.211, 0.153, orbit);
-    let len = 8.431 + 33.51 * pull - 36.565 * rush,
+    let len = 8.431 + 33.51 * pull - 34.661 * rush,
       tx = sin(t * 3.483) * 1.389;
     const targetY = 0.62 + 6.761 * orbit;
     let Z = 6 - 13.395 * orbit;
@@ -257,7 +258,7 @@ export function stadium(w) {
       0.213 * (1 - orbit) + 0.032 * sin(t * 6)
     );
     w.fx.streak = 0.91 * (1 - smooth(0, 0.761, t)) + 0.736 * sin(PI * rush);
-    w.fx.flash = 0.376 * smooth(3.423, 3.56, t);
+    w.fx.flash = 0.376 * smooth(4.13, 4.267, t);
   });
 }
 export function coaster(w) {
@@ -265,14 +266,17 @@ export function coaster(w) {
   w.sea(-3.11, 0x1ac4cf);
   w.theme('sky');
   street(w, -24, 17, false, 7.887);
-  for (let j = 0; j < 5; j++) {
-    const z = 5 - 6.526 * j,
+  const doorAt = lettering(16, 20, 0);
+  for (let j = 0; j < 4; j++) {
+    const z = 8.6 - 18.666 * doorAt[2 * j + 1] - 2.45,
       c = colors[j % 6];
     for (let s of [-1, 1]) {
       const g = w.node(s * 3.242, 3.153, z);
+      const pass = doorAt[2 * j + 1];
+      w.tick((t) => { g.position.x = s * (3.242 + 3.5 * smooth(pass + 0.057, pass + 0.259, t)); });
       g.box(0, 0, 0, 2.895, 7.221, 0.587, c).box(0, 0, 0.22, 2.686, 6.957, 0.262, 0x313250);
       for (let i of [-1, 1]) g.box(i * 1.337, 0, 0.441, 0.09, 6.887, 0.122, 0xffcc38, 0, 0, 0, 0.833);
-      glyph(g, s === -1 ? '不' : '怕', 0, 0.614, 0.443, 2.063, { lit: 1.081, bottom: iColor(j), stroke: false });
+      glyph(g, s === -1 ? '不' : '躲藏绕逃'[j], 0, 0.614, 0.443, 2.063, { lit: 1.081, bottom: iColor(j), stroke: false });
       g.box(0, -1.763, 0.438, 1.169, 0.138, 0.189, 0xffdf62, 0, 0, s * 0.525, 1.08);
     }
     w.box(0, 6.894, z, 9.516, 0.478, 0.76, c);
@@ -310,8 +314,8 @@ export function coaster(w) {
       51.6,
       0.131 * cos(t * 9)
     );
-    w.fx.streak = 0.915 + 0.461 * sin(PI * p);
-    w.fx.flash = 0.735 * smooth(0.831, 1, p);
+    w.fx.streak = 0.179 + 0.322 * sin(PI * p);
+    w.fx.flash = 0.735 * smooth(0.91, 1, p);
   });
 }
 export function giant(w) {
@@ -352,18 +356,20 @@ export function giant(w) {
   }
   const b = actor(w, 'cub', 0, 0.022, 0, 5.083);
   const a = actor(w, 'girl', 0, 11, 3, 1.171);
-  words(w, '稳稳地接住你', 0, 15.28, -1.756, 2.241, { start: 0.455, beat: 0.217, motion: 'fly', lit: 0.672 });
+  words(w, '稳稳地接住你', 0, 15.28, -1.756, 2.241, { start: lettering(17, 21), motion: 'fly', lit: 0.672 });
   // Late update: solve the landing in palm space after the body & arm animation.
   const handPoint = new T.Vector3();
+  // Lock the feet to the palm on 住, then let the arm absorb the weight.
+  const contact = lettering(17, 21, 0)[4];
   w.rigs.push((t) => {
-    const hit = clip((t - 1.774) / 0.332),
-      cup = smooth(0.639, 1.607, t);
+    const hit = clip((t - contact) / 0.332),
+      cup = smooth(contact - 1.15, contact - 0.17, t);
     const arm = b.arms[1];
     arm.rotation.set(0, 0, 1.028 + 0.593 * cup - 0.216 * sin(PI * hit) + 0.047 * sin(3.7 * t));
     handPoint.set(0, -0.581, 0.022);
     arm.localToWorld(handPoint);
     handPoint.y += 0.987 - a.body.position.y * 1.171;
-    const locked = smooth(1.307, 1.788, t);
+    const locked = smooth(contact - 0.48, contact, t);
     a.root.position.lerp(handPoint, locked);
     a.body.scale.y -= 0.13 * sin(PI * hit);
     a.root.rotation.y += locked * b.root.rotation.y;
@@ -386,7 +392,7 @@ export function giant(w) {
       (j % 2 ? 1 : -1) * r(10.07, 18.96),
       r(8.69, 18.73),
       -6.631,
-      1.681 + j * 0.216,
+      contact + 0.03 + j * 0.202,
       4.653,
       colors[j % 6],
       0,
@@ -394,14 +400,14 @@ export function giant(w) {
     );
   confetti(w, 'party', 645, [41, 22, 23], [0, 11, -2]);
   w.tick((t, p) => {
-    const fly = out(t / 1.739),
-      land = smooth(1.626, 2.432, t),
+    const fly = out(t / contact),
+      land = smooth(contact - 0.145, contact + 0.56, t),
       orbit = smooth(2.683, 4.355, t);
     const x = 6.677 + 14.843 * (1 - fly) - 0.776 * land;
     const catchY = 7.91;
     a.root.at(
       x,
-      mix(20.696, catchY, fly) + 2.641 * sin(PI * clip(t / 1.806)) - 0.426 * sin(PI * land),
+      mix(20.696, catchY, fly) + 2.641 * sin(PI * clip(t / contact)) - 0.426 * sin(PI * land),
       0.627 + 3.236 * land
     );
     a.root.rotation.y = -1.131 + land * 0.868;
@@ -417,7 +423,7 @@ export function giant(w) {
     b.nod = -0.186 * sin(PI * clip(t / 2.267));
     b.arms[1].position.y = 1.263;
     b.root.rotation.y = orbit * 0.526;
-    track.position.y = -30 * smooth(1.102, 1.978, t);
+    track.position.y = -30 * smooth(contact - 0.711, contact + 0.213, t);
     const focusX = 13.119 * (1 - fly),
       angle = -0.178 + orbit * 1.696;
     const dist = 30.135 + 5.62 * (1 - fly) + 3.936 * orbit;

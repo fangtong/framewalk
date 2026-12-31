@@ -110,26 +110,26 @@ function desktop() {
   }
   return b.canvas;
 }
-const typed = [0.027, 0.101, 0.183, 0.267, 0.367, 0.431, 0.51, 0.582, 0.675, 0.746];
-const presses = [0.855, 1.263, 1.669, 2.075];
-const question = '我脑袋里的乐园，能进去吗？';
-function screen(c, bg, t) {
+import { typed, presses } from './keyboard.js';
+export function screen(c, bg, t, question = '我脑袋里的乐园，能进去吗？', wheel = true) {
   c.save();
   c.scale(2, 2);
   c.drawImage(bg, 0, 0, 960, 540);
-  // Slow Ferris wheel turns behind the editor window.
-  c.save();
-  c.translate(164, 350);
-  c.rotate(0.307 * t);
-  for (let j = 0; j < 104; j++) {
-    const a = (TAU * j) / 104;
-    rect(c, 139 * cos(a), 139 * sin(a), 5, 5, j % 2 ? '#ffb779' : '#db6c97');
-    if (!(j % 8)) {
-      for (let i = 0; i < 35; i++) rect(c, i * 4 * cos(a), i * 4 * sin(a), 4, 4, '#ba6792');
-      rect(c, 139 * cos(a) - 9, 139 * sin(a) - 6, 23, 16, '#f8ad7b');
+  if (wheel) {
+    // Slow Ferris wheel turns behind the editor window.
+    c.save();
+    c.translate(164, 350);
+    c.rotate(0.307 * t);
+    for (let j = 0; j < 104; j++) {
+      const a = (TAU * j) / 104;
+      rect(c, 139 * cos(a), 139 * sin(a), 5, 5, j % 2 ? '#ffb779' : '#db6c97');
+      if (!(j % 8)) {
+        for (let i = 0; i < 35; i++) rect(c, i * 4 * cos(a), i * 4 * sin(a), 4, 4, '#ba6792');
+        rect(c, 139 * cos(a) - 9, 139 * sin(a) - 6, 23, 16, '#f8ad7b');
+      }
     }
+    c.restore();
   }
-  c.restore();
   const scroll = smooth(0.7, 0.919, t) - smooth(1.36, 1.655, t),
     hit = smooth(2.047, 2.161, t);
   c.translate(0, 52 - 61 * scroll + 8 * hit);

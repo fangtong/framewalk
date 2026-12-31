@@ -6,13 +6,24 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:sun": "node scripts/build.mjs && node scripts/school-cover.mjs",
+    "board:sun": "node scripts/storyboard/build.mjs sun && node scripts/school-notes.mjs",
+    "render:sun": "node scripts/school/export.mjs && node scripts/school-cover.mjs && npm run board:sun",
+    "test:campus": "node scripts/routes.mjs && node scripts/school-test.mjs && node scripts/school/touch-test.mjs",
+    "test:sun": "npm run build && node scripts/verify.mjs sun && node scripts/school/geometry.mjs --check && node scripts/school-visibility.mjs && node scripts/school/frame-check.mjs && npm run test:campus",
+    "test:sun:play": "node scripts/school/play-test.mjs",
+    "test:sun:videos": "node scripts/school/verify.mjs 太阳当空照.mp4 太阳当空照-轻量版.mp4",
+    "board:index": "node scripts/storyboard/build.mjs --index",
+    "test:boards": "node scripts/storyboard/test.mjs",
+    "test:poses": "npm run build && node scripts/school/geometry.mjs --check",
+    "test:silent": "PREVIEW=1 SILENT_SUN=1 node scripts/build.mjs && PREVIEW=1 node scripts/school/tour-test.mjs && PREVIEW=1 node scripts/school-test.mjs",
     "overture": "node scripts/overture.mjs",
     "render": "node scripts/encode.mjs",
     "render:raw": "node scripts/render-raw.mjs",
     "stills": "node scripts/check.mjs",
     "postcards": "node scripts/postcards.mjs",
     "test:videos": "node scripts/check-movies.mjs",
-    "test": "npm run build && node scripts/verify.mjs && node scripts/smoke.mjs && node scripts/tour-test.mjs"
+    "test": "npm run build && node scripts/verify.mjs && node scripts/smoke.mjs && node scripts/tour-test.mjs && node scripts/school/tour-test.mjs && npm run test:campus"
   },
   "dependencies": {
     "three": "0.170.0"

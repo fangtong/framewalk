@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import {
   PI,
   TAU,
@@ -93,23 +94,21 @@ export function canal(w) {
       mix(6.012, 0.399, q),
     ];
   }
-  const tiles = words(w, '小小心意', -3.591, 0.897, 3.443, 1.171, {
+  const tiles = words(w, '你愿意', -3.591, 0.897, 3.443, 1.171, {
     sign: true,
-    start: 0.16,
-    beat: 0.286,
+    start: lettering(11, 10),
     motion: 'jump',
     custom: () => ({ panel: 0x243864, trim: 0x415287, bulbs: false }),
   });
   tiles.rot(-0.355, 0.327, 0.084);
   [-1, 1].map((s) =>
-    words(w, s < 0 ? '谢谢' : '有你', 5.07 * s, 5.624, -3.2, 1.94, {
+    words(w, s < 0 ? '我很' : '感激', 5.07 * s, 5.624, -3.2, 1.94, {
       stroke: false,
       face: 0xffffae,
       bottom: 0xffd33e,
       lit: 1.042,
       led: true,
-      start: s < 0 ? 1.918 : 2.451,
-      beat: 0.186,
+      start: lettering(11, 11, 0.167).slice(s < 0 ? 0 : 2),
       motion: 'tilt',
     })
   );
@@ -120,7 +119,7 @@ export function canal(w) {
   w.tick((t, p) => {
     const f = clip(t / 1.664),
       sun = smooth(0.079, 0.674, p),
-      forward = smooth(0.861, 1, p);
+      forward = smooth(0.946, 1, p);
     w.theme('rose', 'night', sun);
     w.waterColor = blend(0x49aebb, 0x203479, sun);
     a.g.happy = t > 1.624;
@@ -219,10 +218,13 @@ export function neon(w) {
     w.box(0, 0.018, 20 - j, 0.104, 0.073, 1.002, 0xff462a, 0, 0, 0, 0.763);
   }
   const walls = [];
-  Array.from('躲逃慌怕').forEach((c, j) => {
-    const z = 6 - j * 5.37,
-      x = j % 2 === 0 ? -0.39 : 0.39;
-    let g = w.node(x, 3.482, z);
+  const shatter = [...lettering(12, 12, 0), ...lettering(12, 13, 0)];
+  Array.from('躲藏绕逃躲藏绕逃').forEach((c, j) => {
+    const time = shatter[j * 2 + 1];
+    // Trigger on contact with the front of the runners, before the sign clips their faces.
+    const z = 11.736 - time * 9.61 - 1.03,
+      x = j % 2 === 0 ? -0.78 : 0.78;
+    const g = w.node(x, 3.482, z);
     g.box(0, 0, 0, 3.214, 7, 0.501, 0x151141);
     for (const i of [-1, 1])
       for (let k = 0; k < 24; k++)
@@ -231,11 +233,11 @@ export function neon(w) {
       glyph(g, k ? c : '不', 0, k ? -1.368 : 1.341, 0.287, 2.44, {
         stroke: false,
         lit: 1.13,
-        bottom: k ? colors[j] : 0xfffdec,
+        bottom: k ? colors[j % 4] : 0xfffdec,
       });
-    let time = 0.636 + j * 0.539;
+    if (j >= 5) g.rotation.y = PI;
     walls.push([g, time]);
-    burst(w, x, 2.914, z, time, colors[1 + (j % 4)], 1.311, 375);
+    burst(w, x, 2.914, z, time, colors[1 + (j % 4)], 0.91, 223);
   });
   label(w, 'return ♥', 0, 6.502, -18, 8.131, 1.043, '#38235c', '#fff596', { family: mono }).rotation.y = PI;
   const a = duo(w, 0, 0.159, 11.882, 0.838, 2.782);
@@ -244,13 +246,6 @@ export function neon(w) {
   const streak = range(231, (i) => {
     paint(splashes, i, i % 4 ? 0xdffaff : 0x70baff, 0.803);
     return [r(), r(-0.9, 0.9), r(0.481, 1.347), r(0.03, 0.137)];
-  });
-  let final = words(w, '一起冲呀', 0, 4.787, -16, 1.671, {
-    start: 2.514,
-    beat: 0.1,
-    stroke: false,
-    led: true,
-    lit: 1.232,
   });
   confetti(w, 'party', 577, [17, 13, 50], [0, 4, -8]);
   w.tick((t, p) => {
@@ -262,7 +257,7 @@ export function neon(w) {
     let jig = 0;
     for (let [g, time] of walls) {
       let d = t - time;
-      g.visible = d <= 0 && d > -0.72;
+      g.visible = d <= 0 && d > -0.332;
       g.position.y = 3.435 + 0.191 * cos(t * 6 + time);
       jig += Math.exp(-abs(d) * 15.14);
     }
@@ -293,7 +288,7 @@ export function neon(w) {
     splashes.instanceMatrix.needsUpdate = true;
     w.lightCenter.z = z;
     const side = -3.919 * sin(t * 1.761) * (1 - turn),
-      follow = smooth(1.816, 2.836, t);
+      follow = smooth(1.326, 2.142, t);
     const cx = mix(-3.7, side, q) * (1 - sin(PI * follow)) + sin(PI * follow) * 4.991;
     const cz = mix(z + dist * 0.836, z - dist, follow);
     // Track alongside the runners and arc into a head-on view.
@@ -307,10 +302,8 @@ export function neon(w) {
       42 + 21 * sin(PI * follow),
       0.039 * sin(11 * t) + 0.055 * jig
     );
-    final.position.z = z + 3.358;
-    final.rotation.y = PI;
     w.theme('blue', 'night', p);
-    w.fx.streak = 0.32 + 0.744 * jig;
+    w.fx.streak = 0.215 + 0.355 * jig;
     w.fx.flash = 0.264 * jig;
   });
 }
@@ -345,11 +338,10 @@ export function crossing(w) {
         .box(i * 1.25, 3.022, 1.191, 0.884, 1.017, 0.106, 0xffb94c, 0, 0, 0, 1.207)
         .box(i * 1.25, 3.236, 1.252, 0.912, 0.071, 0.051, ivory);
     }
-    words(n, '下一站', 0, 1.354, 1.147, 1.291, { stroke: false, led: true, lit: 1.19 });
+    words(n, j >= -1 ? '我就在' : '就在', 0, 1.354, 1.147, 1.291, { stroke: false, led: true, lit: 1.19 });
   }
   words(w, '稳稳地接住你', 0, 5.474, -2.69, 1.849, {
-    start: 1.039,
-    beat: 0.207,
+    start: lettering(13, 16),
     lit: 1.184,
     led: true,
     stroke: false,
@@ -361,27 +353,28 @@ export function crossing(w) {
   fireworks(w, 7.45, 5.653, -6.287, 1.81, 1.97, 0xffcc36);
   fireworks(w, -0.596, 5.29, -7.137, 2.274, 2.77, 0xff669b);
   confetti(w, 'light', 194, [21, 11, 19], [0, 3, -2]);
+  const receiveAt = lettering(13, 16, 0)[4];
   const parcel = w.node();
   parcel.box(0, 0, 0, 0.804, 0.783, 0.751, 0xffaa34).box(0, 0, 0, 0.124, 0.811, 0.771, 0xff3f2d);
   heart(parcel, 0, 0.069, 0.39, 0.069, 0xff3956, 0.95);
   w.tick((t, p) => {
-    train.position.x = -8.765 + t * 52.133;
-    train.visible = t < 0.971;
+    train.position.x = -8.765 + t * 34.187;
+    train.visible = t < 1.25;
     const come = smooth(0.339, 1.427, t),
-      receive = smooth(1.291, 2.075, t),
+      receive = smooth(receiveAt - 1.032, receiveAt, t),
       hop = sin(receive * PI);
     a.group.position.z = come * 0.966 - 0.316;
     a.g.root.rotation.y = 0.278 + 0.419 * receive;
     a.g.reach = hop * 0.943;
     a.b.reach = receive;
     a.b.root.rotation.y = -0.831 + 0.546 * receive;
-    a.set({ happy: t > 2.054 });
-    a.b.squash = sin(PI * clip((t - 2.025) / 0.383));
+    a.set({ happy: t > receiveAt });
+    a.b.squash = sin(PI * clip((t - receiveAt) / 0.291));
     parcel
       .at(-0.957 + 2.063 * receive, 1.371 + hop * 1.912 - 0.566 * receive, 1.654)
       .rot(0, TAU * receive, hop * 0.675);
     const pull = out(t / 1.035),
-      push = smooth(2.747, 3.022, t);
+      push = smooth(3.087, 3.317, t);
     w.cam(
       2.121 * (1 - pull) - 0.462,
       1.255 + 0.84 * pull,

@@ -1,3 +1,4 @@
+import { lettering } from './spring-score.js';
 import { PI, TAU, sin, cos, abs, floor, clip, tint, smooth, out, pick, canvas } from './world.js';
 import { actor, duo, mini, star, heart } from './cast.js';
 import { mono, font, glyph, words, colors, label } from './type.js';
@@ -122,10 +123,10 @@ export function classroom(w) {
   const ladder = w.node();
   for (let i of [-1, 1]) ladder.box(0.67 * i, 4.016, 0, 0.133, 8.066, 0.156, plank);
   for (let j = 0; j < 12; j++) ladder.box(0, 0.58 + j * 0.641, 0, 1.351, 0.093, 0.113, 0xffcd76);
-  const text = '别急着打叉';
-  words(w, '试试另一个答案', 0, 5.682, -2.986, 1.543, {
-    start: 2.246,
-    beat: 0.109,
+  const text = '不是因为你错了';
+  const chalkAt = lettering(18, 22, 0.04);
+  words(w, '是因为你太对了', 0, 5.682, -2.986, 1.543, {
+    start: lettering(18, 23),
     face: 0xffe467,
     bottom: 0xffa431,
     rim: 0xb63524,
@@ -158,11 +159,11 @@ export function classroom(w) {
       board.font = '145px "Kaiti SC","STKaiti",' + font;
       board.textAlign = 'center';
       board.fillStyle = '#ffffdb';
-      const msg = text.slice(0, Math.floor(1 + clip((t - 0.29) / 0.885) * text.length));
-      board.globalAlpha = 1 - smooth(1.82, 2.202, t);
+      const msg = text.slice(0, 1 + chalkAt.findLastIndex((at) => t >= at));
+      board.globalAlpha = 1 - smooth(1.809, 2.025, t);
       Array.from(msg).forEach((ch, i) => {
         board.save();
-        board.translate(167 + i * 227, 206 + 11 * sin(i * 3.79));
+        board.translate(137 + i * 172, 206 + 11 * sin(i * 3.79));
         board.rotate(sin(2 * i) * 0.073);
         board.fillText(ch, 0, 0);
         board.restore();
@@ -173,7 +174,7 @@ export function classroom(w) {
     const enter = out(t / 0.586),
       write = smooth(0.254, 1.411, t),
       drop = smooth(1.428, 1.928, t);
-    const zoom = smooth(3.026, 3.454, t);
+    const zoom = smooth(3.149, 3.41, t);
     revised.visible = t >= 2.027;
     initial.visible = !revised.visible;
     cross.visible = t > 1.243 && t < 2.006;
@@ -250,13 +251,13 @@ export function core(w) {
       for (let i = -5; i <= 5; i++) w.box(i * 1.516, y - 1.64, -0.857, 0.171, 4.913, 0.206, wood);
       w.box(0, y + 0.821, -0.779, 18, 0.245, 0.279, plank);
     }
-    words(w, ['向', '下', '到', '核心'][j], 0, y, 0.485, 3.489, { lit: 1.192, bottom: hues[j], rim: 0x29193c });
+    words(w, ['你', '问', '到了', '核心'][j], 0, y, 0.485, 3.489, { lit: 1.192, bottom: hues[j], rim: 0x29193c });
   }
   const a = duo(w, 0, 0, 2.745, 0.585, 13.547);
   a.set({ air: 1 });
   confetti(w, 'fire', 680, [35, 51, 9], [0, -15, 1.206]);
   w.tick((t, p) => {
-    const v = smooth(0.115, 1.706, t);
+    const v = smooth(0.086, 1.469, t);
     let y = -31.24 * v;
     w.theme('ink', 'ember', smooth(0.55, 0.857, p));
     w.lightCenter.y = y;
@@ -286,12 +287,11 @@ export function dream(w) {
   moon
     .box(0, 0, 0.332, 1.428, 1.861, 0.316, 0x233f8f, 0, 0, 0, 0.674)
     .box(-0.247, 0.343, 0.512, 0.431, 0.484, 0.121, 0xfffaf1, 0, 0, 0, 1);
-  const g = words(w, '星星还醒着', 0, 7.268, 0.415, 2.016, {
+  const g = words(w, '你是太清醒了', 0, 7.268, 0.415, 1.894, {
     sign: true,
-    start: 0,
-    beat: 0.156,
+    start: lettering(20, 25),
     motion: 'tilt',
-    spacing: 1.439,
+    spacing: 1.238,
   });
   g.letters.forEach((n, i) => {
     n.position.y = sin(4 * i) * 0.615;
@@ -345,7 +345,7 @@ function mug(n, x, y, z) {
   for (let i = 0; i < 4; i++)
     n.box(x, y + 0.178 + 0.119 * i, z + 0.428, 0.859, 0.1, 0.036, i % 2 ? 0xe75339 : 0xffa235);
 }
-export function desk(w, finish = false) {
+export function desk(w, finish = false, display = finish ? '7:00' : '3:00') {
   room(w, !finish);
   const r = w.rand;
   table(w, 0, 0, 0, 22, 1.335, 8.47);
@@ -365,7 +365,7 @@ export function desk(w, finish = false) {
   frame.box(4.679, 0.351, 0.566, 0.086, 0.117, 0.16, 0xa9ff2b, 0, 0, 0, 1.157);
   const clock = w.node(finish ? 5.047 : 5.663, 2.094, 0.314);
   clock.box(0, 0, 0, 2.486, 1.236, 0.698, 0x222038);
-  label(clock, finish ? '7:00' : '3:00', 0, 0.069, 0.364, 2.235, 0.813, '#19182b', '#43ffe7', {
+  label(clock, display, 0, 0.069, 0.364, 2.235, 0.813, '#19182b', '#43ffe7', {
     family: mono,
     weight: 800,
   });
@@ -406,6 +406,7 @@ export function late(w) {
     a = duo(w, -3.444, 1.919, 1.855, 0.806, 2.862);
   frame.box(0, 3.591, 0.68, 8.941, 5.071, 0.043, 0x171e36);
   const tests = [];
+  const turnAt = lettering(21, 26, 0.162).slice(1);
   for (let i = 0; i < 4; i++) {
     let x = (i - 1.5) * 2.19;
     label(
@@ -430,7 +431,7 @@ export function late(w) {
       0.088,
       0x191934
     );
-    glyph(p, '还没睡吗'[i], 0, 0, 0.117, 1.613, {
+    glyph(p, '不用硬撑'[i], 0, 0, 0.117, 1.613, {
       led: true,
       stroke: false,
       face: i === 3 ? 0xff7373 : 0x72f6bd,
@@ -442,15 +443,15 @@ export function late(w) {
   a.b.happy = true;
   a.g.nod = 0.114;
   w.tick((t, p) => {
-    const rush = smooth(0.677, 1, p);
+    const rush = smooth(0.826, 1, p);
     tests.forEach((v, i) => {
-      v.rotation.y = ((1 - out((t - i * 0.206) / 0.386)) * PI) / 2;
+      v.rotation.y = ((1 - out((t - turnAt[i]) / 0.32)) * PI) / 2;
     });
     a.g.lean = 0.263 + 0.117 * cos(7 * t);
     a.g.reach = 1;
     a.g.yaw = 0.298;
     a.b.reach = 0.794;
-    w.cam(-1.419 + 3.277 * p, 5.41 - 0.851 * p, 15.494 - 12.371 * rush, -0.219 + 1.559 * p, 4.121, -0.446, 32);
+    w.cam(-1.419 + 3.277 * p, 5.41 - 0.851 * p, 15.494 - 5.417 * rush, -0.219 + 1.559 * p, 4.121, -0.446, 32);
     w.fx.streak = 1 - out(t / 0.369) + rush;
   });
 }
