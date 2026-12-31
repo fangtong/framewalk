@@ -1,0 +1,92 @@
+<section id="roam" hidden aria-label="场景漫游">
+  <header class="visit-top">
+    <button id="map-button" class="glass" aria-label="打开场景地图" title="场景地图（M）">
+      <svg viewBox="0 0 30 29" class="mascot" stroke="none" style="stroke:none" shape-rendering="crispEdges">
+        <path fill="#ff5679" d="M15 1h3v1h1V1h3v3h-1v1h-1v1h-1v1h-1V6h-1V5h-1V4h-1z"/>
+        <path fill="#ffc959" d="M18 6h1v4h-1zM6 8H3v5h3zm21 0h-3v5h3z"/>
+        <path fill="#ef6d39" d="M4 9h22v2h2v12h-2v2H4v-2H2V11h2Z"/>
+        <path fill="#ff9348" d="M5 9h20v1h2v12H3V10h2z"/>
+        <path fill="#ffbc72" d="M5 13h20v9H5z"/>
+        <path fill="#382239" d="M8 15h3v3H8zm11 0h3v3h-3zm-6 3h1v1h2v-1h1v2h-4zM6 25h5v3H6zm13 0h5v3h-5z"/>
+        <path fill="#ff7467" d="M6 18h4v2H6zm14 0h4v2h-4z"/>
+        <path fill="#5ce2cc" d="M5 23h20v2H5z"/>
+      </svg>
+      <strong id="place-name">心愿广场</strong>
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button id="switch-park" class="glass" title="切换乐园">
+      <svg viewBox="0 0 24 24"><path d="M3 18h18l-6-10H9ZM9 8l3-3 3 3M8 18l3-10m5 10L13 8M12 5V1l5 2-5 1M4 21h16"/></svg>
+      <span>荒诞乐园</span>
+    </button>
+  </header>
+  <aside class="visit-tools glass">
+    <button id="roam-sound" title="开启音乐（B）" aria-label="开启音乐" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M9 17V6l11-3v14M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="16.5" rx="3" ry="2.4"/><path id="sound-slash" d="m3 3 18 18" /></svg>
+    </button>
+    <button id="time-button" title="切换天空（T）" aria-label="切换天空"><svg viewBox="0 0 24 24">
+      <g id="sun-shape"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+      <path id="moon-shape" d="M20.6 14.4A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.1 11.1Zm-4-13v5M14 4h5m1 4v3m-1.5-1.5h3" />
+    </svg></button>
+    <button id="photo-button" title="保存无界面照片（P）" aria-label="拍照">
+      <svg viewBox="0 0 24 24"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/><path d="M18 9h.3"/></svg>
+    </button>
+    <button id="help-button" title="操作说明（?）" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 1 1 4.3 2.2c-1.4.9-1.8 1.1-1.8 2.5m0 3h.01"/></svg></button>
+    <button id="screen-button" title="全屏（G）" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </aside>
+  <div id="aim" aria-hidden="true"></div>
+  <div id="destination" hidden aria-hidden="true"></div>
+  <output class="glass" id="toast" role="status" hidden></output>
+  <footer class="travel-modes glass">
+    <button id="walk" aria-pressed="true" title="步行（F）">
+      <svg viewBox="0 0 24 24"><circle cx="13" cy="3.5" r="1.7"/><path d="m6 13 1.8-4.5L12 7l4 4 3 .7M12 7l-2 7 4 3 1.6 4.7M10 14l-2 4-3 3"/></svg>步行
+    </button>
+    <button id="fly" aria-pressed="false" title="飞行（F）">
+      <svg viewBox="0 0 24 24"><path d="M2 10 22 3l-7 19-4-8-9-4Zm9 4L22 3"/></svg>飞行
+    </button>
+  </footer>
+  <div class="trip-actions">
+    <button id="home-button" class="glass" title="回到起点（R）" aria-label="回到起点"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .7 6"/></svg></button>
+    <button id="watch" class="glass" title="从头播放当前短片"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5 20 12 7 19.5z"/></svg><span>看动画</span></button>
+    <button id="watch-full" class="glass" title="播放完整歌曲 MV · 3 分 11 秒" hidden>完整版</button>
+  </div>
+  <div id="walk-tips" class="glass">
+    <span><kbd>WASD</kbd> 移动</span><span><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="19" rx="6"/><path d="M12 6v3"/></svg>拖动环视</span>
+    <span id="vertical-tip"><kbd>空格</kbd> 跳跃</span><span><kbd>M</kbd> 场景</span>
+  </div>
+  <div id="touch-tips" class="glass" hidden>左手摇杆移动 · 右手滑动环视</div>
+  <button id="interact" hidden><kbd>E</kbd><span>去手心</span></button>
+  <div id="pad" aria-hidden="true"><div id="thumb"></div></div>
+  <div id="touch-lift">
+    <button id="up" class="glass" aria-label="跳跃或上升"><svg viewBox="0 0 24 24"><path d="M6 12l6-6 6 6m-6-6v13"/></svg></button>
+    <button id="down" class="glass" aria-label="下降"><svg viewBox="0 0 24 24"><path d="M6 12l6 6 6-6m-6 6V5"/></svg></button>
+  </div>
+</section>
+<dialog id="atlas" aria-labelledby="atlas-title" class="panel">
+  <header><h2 id="atlas-title">场景地图</h2><button data-dismiss aria-label="关闭地图">×</button></header>
+  <div id="park-tabs" class="tabs" role="group" aria-label="选择世界">
+    <button data-park="spring" aria-pressed="true">稳稳地接住你</button>
+    <button data-park="midnight" aria-pressed="false">荒诞乐园</button>
+  </div>
+  <div id="shortcuts"></div>
+  <div id="places" class="places"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="help-title" class="panel">
+  <header><h2 id="help-title">漫游指南</h2><button data-dismiss aria-label="关闭操作说明">×</button></header>
+  <p>点左上角的地名换场景。按 E 或点画面提示可以乘车、重看表演或沿路牌出发。</p>
+  <div class="guide-list">
+    <div><span>前后左右移动</span><kbd>W A S D</kbd></div>
+    <div><span>环视 / 变焦</span><kbd>拖动 / 滚轮</kbd></div>
+    <div><span>看向四周</span><kbd>方向键</kbd></div>
+    <div><span>走到指定位置</span><kbd>点击地面</kbd></div>
+    <div><span>加速 / 跳跃</span><kbd>Shift / 空格</kbd></div>
+    <div><span>步行和飞行切换</span><kbd>F</kbd></div>
+    <div><span>升高 / 降低</span><kbd>空格 / Q</kbd></div>
+    <div><span>地图 / 回到起点</span><kbd>M / R</kbd></div>
+    <div><span>拍照 / 隐藏界面</span><kbd>P / H</kbd></div>
+    <div><span>切换天空 / 音乐</span><kbd>T / B</kbd></div>
+    <div><span>全屏 / 跟随鼠标</span><kbd>G / L</kbd></div>
+    <div><span>乘坐或离开</span><kbd>E / Esc</kbd></div>
+  </div>
+  <p>触屏用左侧摇杆移动，右侧拖动环视，双指缩放。飞行时用箭头调整高度。</p>
+  <button id="lock-button">跟随鼠标环视</button>
+</dialog>

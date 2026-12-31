@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+.renders/
+*.tmp
+
+.sound/
+*.mp4
+/*.zip
+/index.html
+/荒诞乐园.html
+/*封面.jpg
+
+.env
+.env.*
+!.env.example

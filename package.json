@@ -1,0 +1,24 @@
+{
+  "name": "framewalk",
+  "version": "1.0.0",
+  "description": "FrameWalk · 帧间漫游 | 用 Three.js 走进音乐短片，在 3D 体素世界里自由探索。",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "overture": "node scripts/overture.mjs",
+    "render": "node scripts/encode.mjs",
+    "render:raw": "node scripts/render-raw.mjs",
+    "stills": "node scripts/check.mjs",
+    "postcards": "node scripts/postcards.mjs",
+    "test:videos": "node scripts/check-movies.mjs",
+    "test": "npm run build && node scripts/verify.mjs && node scripts/smoke.mjs && node scripts/tour-test.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.66.1"
+  }
+}

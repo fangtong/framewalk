@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c13" />
+    <title>稳稳地接住你 · 场景漫游</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23ffc15c' d='M0 2h9v6H0z'/%3E%3Cpath fill='%23332539' d='M2 4h1v2H2zm4 0h1v2H6z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.35 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+        --warm: #ffaf72;
+        --white: #fff8ee;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #090b12;
+        color: var(--white);
+        height: 100vh;
+        height: 100dvh;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        touch-action: manipulation;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #stage {
+        position: relative;
+        isolation: isolate;
+        width: min(100vw, 177.77778vh);
+        width: min(100vw, 177.77778dvh);
+        aspect-ratio: 16/9;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      canvas,
+      video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        position: absolute;
+        inset: 0;
+      }
+      #stage.sleeping {
+        cursor: none;
+      }
+      #stage.sleeping #bar,
+      #stage.sleeping #visit,
+      #stage.sleeping #switch-cut,
+      #stage.sleeping #hint {
+        opacity: 0;
+        pointer-events: none;
+      }
+      button {
+        padding: 0;
+        cursor: pointer;
+        border: 0;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--warm);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      button:hover,
+      button:active {
+        color: var(--warm);
+      }
+      svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        width: 23px;
+        height: 23px;
+      }
+      #bar {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 50px clamp(14px, 2.35vw, 38px) clamp(10px, 1.34vw, 21px);
+        background: linear-gradient(transparent, rgba(4, 7, 19, 0.8));
+        transition: opacity 0.25s;
+      }
+      #row {
+        display: flex;
+        align-items: center;
+        gap: clamp(4px, 1vw, 17px);
+        height: 39px;
+      }
+      #row button {
+        width: 35px;
+        height: 35px;
+      }
+      #readout {
+        font:
+          13px ui-monospace,
+          Menlo,
+          monospace;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+      }
+      #sequence {
+        opacity: 0.82;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #spacer {
+        flex: auto;
+      }
+      #timeline {
+        display: flex;
+        height: 22px;
+        position: relative;
+        align-items: center;
+        cursor: pointer;
+      }
+      #timeline::before,
+      #elapsed {
+        content: '';
+        position: absolute;
+        height: 4px;
+        background: #ffffff56;
+        width: 100%;
+        border-radius: 6px;
+      }
+      #elapsed {
+        width: 0;
+        background: var(--warm);
+      }
+      #elapsed::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        width: 11px;
+        height: 11px;
+        top: 2px;
+        transform: translate(50%, -50%);
+        background: #fff5db;
+        border-radius: 100%;
+      }
+      #seek {
+        position: absolute;
+        width: 100%;
+        margin: 0;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      #timeline:focus-within {
+        outline: 1px solid #ffffffac;
+        border-radius: 8px;
+      }
+      #hint,
+      #notice {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #121727ca;
+        box-shadow: 0 3px 17px #0001;
+        backdrop-filter: blur(14px);
+        padding: 10px 15px;
+        border: 1px solid #fff3;
+        border-radius: 24px;
+        font-size: 14px;
+        transition: opacity 0.24s;
+      }
+      #hint {
+        right: 2.5%;
+        top: 5%;
+        color: var(--white);
+      }
+      #hint svg {
+        width: 18px;
+        height: 18px;
+        color: var(--warm);
+      }
+      #notice {
+        top: 7%;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 90%;
+        pointer-events: none;
+        text-align: center;
+      }
+      #loop[aria-pressed='true'] {
+        color: var(--warm);
+      }
+      #stage.drag {
+        outline: 4px dashed var(--warm);
+        outline-offset: -6px;
+      }
+      #oops {
+        color: #fdf3dd;
+        text-align: center;
+        max-width: 88vw;
+      }
+      #oops a {
+        color: #ffaf72;
+      }
+      @media (max-width: 650px) {
+        #sequence,
+        #loop {
+          display: none;
+        }
+        #row {
+          gap: 1px;
+          height: 29px;
+        }
+        #row button {
+          width: 31px;
+          height: 31px;
+        }
+        #hint {
+          font-size: 12px;
+          padding: 5px 8px;
+        }
+        #readout {
+          font-size: 11px;
+        }
+        #bar {
+          padding: 22px 9px 5px;
+        }
+        #row svg {
+          width: 19px;
+          height: 19px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    /*TOUR_STYLE*/
+    </style>
+  </head>
+  <body data-home="17">
+    <main id="stage" class="sleeping" aria-label="稳稳地接住你">
+      <canvas aria-label="正在播放体素动画《稳稳地接住你》"></canvas>
+      <audio id="track" preload="auto" src="/*SOUND*/"></audio>
+      <audio id="ztTrack" preload="metadata" src="/*ZT_SOUND*/"></audio>
+      <audio id="nightTrack" preload="metadata" src="/*NIGHT_SOUND*/"></audio>
+      <!--TOUR-->
+      <header id="phone-title">
+        <div><h1 id="phone-name"></h1><span id="phone-version"></span></div>
+        <span class="film-ticket" id="phone-count"></span>
+      </header>
+      <nav id="phone-lines" aria-label="按歌词或镜头跳转">
+        <button id="phone-prev" type="button"></button>
+        <button id="phone-now" type="button"></button>
+        <button id="phone-next" type="button"></button>
+      </nav>
+      <button id="switch-cut" type="button" hidden></button>
+      <button id="visit" type="button" hidden title="走进当前场景（V）"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/></svg>进入场景</button>
+      <input hidden type="file" id="file" accept="audio/*,.m4a,.ogg,.wav,.mp3,.aac,.flac" />
+      <button type="button" id="hint" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 6q5 6 0 12" /></svg>开启声音
+      </button>
+      <section id="bar" aria-label="播放控制" hidden>
+        <div id="timeline">
+          <span id="elapsed"></span
+          ><input type="range" id="seek" aria-label="播放进度" value="0" min="0" max="90.9" step="0.01" />
+        </div>
+        <div id="row">
+          <button type="button" id="play" title="播放或暂停（空格）" aria-label="播放或暂停">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path id="pauseIcon" stroke-width="4" d="M8 5v14M16 5v14" />
+              <path id="playIcon" style="fill: currentColor" d="M6 4v16l13-8z" />
+            </svg>
+          </button>
+          <button type="button" id="volume" title="切换声音（M）" aria-label="切换声音">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3Z" />
+              <path id="soundOn" d="M16 9q3 3 0 6M19 6q5 6 0 12" />
+              <path id="soundOff" d="m16 10 5 5m-5 0 5-5" />
+            </svg>
+          </button>
+          <span id="readout"></span><span id="sequence"></span><span id="spacer"></span>
+          <button id="cc" title="切换字幕（C）" aria-label="歌词字幕" aria-pressed="true" hidden>词</button>
+          <button type="button" id="load" title="从本机选择配乐（可直接拖入音频）" aria-label="从本机选择配乐">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 17V6l11-3v14M9 10l11-3" />
+              <ellipse cx="6" cy="18" rx="3" ry="2.5" />
+              <ellipse cx="17" cy="16.5" rx="3" ry="2.5" />
+            </svg>
+          </button>
+          <button type="button" id="loop" title="循环播放（L）" aria-label="循环播放" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m16 3 4 4-4 4M4 11v-1a3 3 0 0 1 3-3h13M8 21l-4-4 4-4m12 0v1a3 3 0 0 1-3 3H4" />
+            </svg>
+          </button>
+          <button type="button" id="fullscreen" title="全屏（F）" aria-label="全屏">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
+          </button>
+        </div>
+      </section>
+      <output id="notice" aria-live="polite" hidden></output>
+    </main>
+    <div id="oops" hidden>暂时无法启动场景，请用启用 WebGL 2 的浏览器打开。<a href="稳稳地接住你.mp4">打开同目录下的 MP4</a></div>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
