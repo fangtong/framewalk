@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { springAudio, springVocals } from '../spring-audio.mjs';
+import { sunMix, liveMix } from '../soundtracks.mjs';
 import { films } from '../../src/film.js';
 import { liveNotes } from '../live/notes.mjs';
 import { spring, short, full } from './notes.mjs';
@@ -81,7 +82,11 @@ export function edit(id) {
   }
   return {
     stem,
-    audio: id === 'live' ? '.sound/live-stage.m4a' : id === 'sun' ? '.sound/sun.m4a' : id === 'spring' ? springAudio : 'assets/' + movie.sound,
+    get audio() {
+      if (id === 'live') return liveMix();
+      if (id === 'sun') return sunMix();
+      return id === 'spring' ? springAudio : 'assets/' + movie.sound;
+    },
     video: movie.title.replace(' · ', '-') + '-轻量版.mp4',
     board: { title, edition, fps, duration: movie.duration, shots, chapters, lines },
   };

@@ -104,8 +104,6 @@ function extract(file, shots, dir) {
 
 for (const id of ids) {
   const { stem, audio, video, board } = edit(id);
-  if (id === 'sun') (await import('../school-audio.mjs')).buildSound();
-  if (id === 'live') (await import('../live/audio.mjs')).edition();
   verifyMovie(video, timeline(board));
   const dir = mkdtempSync(join(scratch, id + '-'));
   try {

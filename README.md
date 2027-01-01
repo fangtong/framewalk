@@ -6,28 +6,32 @@
 </p>
 
 <p align="center">
-  <a href="#抖音作品">看成片</a> · <a href="#快速开始">离线体验</a> · <a href="#第一次游览">游览路线</a> · <a href="#开发与测试">看源码</a>
+  <a href="https://fangtong.github.io/framewalk/"><strong>▶ 在线试玩 · 进入心愿广场</strong></a><br>
+  <a href="#抖音作品">看成片</a> · <a href="#快速开始">离线体验</a> · <a href="#第一次游览">游览路线</a> · <a href="分镜听审/README.md">分镜听审</a> · <a href="#开发与测试">看源码</a>
 </p>
 
 FrameWalk 用 Three.js 把 **4 部作品、159 个地点** 放进一张地图。影片播放时，点「进入场景」就能接管镜头。音乐继续，你可以走到舞台第一排、飞过校门，或回到刚才那一秒接着看。电脑和手机都能离线游览。
 
 ## 抖音作品
 
-点击封面或片名，在抖音观看 **@曈曈100579552** 发布的成片。
+点击封面或片名，在抖音观看 **@曈曈100579552** 发布的成片。点「进入场景」可以直接漫游，打开音乐请点音符或按 **B**。
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://v.douyin.com/EUc5kYrbWFo/"><img src="docs/covers/concert.jpg" width="100%" alt="在抖音观看《把明年唱给你》跨年演唱会"><br><strong>把明年唱给你</strong></a><br>
-      第 39 秒，星澜把麦克风递给你。
+      第 39 秒，星澜把麦克风递给你。<br>
+      <a href="https://fangtong.github.io/framewalk/?place=402">进入场景</a> · <a href="https://v.douyin.com/EUc5kYrbWFo/">看抖音</a>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://v.douyin.com/IaBxV9FrWE8/"><img src="docs/covers/midnight.jpg" width="100%" alt="在抖音观看《荒诞乐园》"><br><strong>荒诞乐园</strong></a><br>
-      给想象力放个假，坐上月牙下的过山车。
+      给想象力放个假，坐上月牙下的过山车。<br>
+      <a href="https://fangtong.github.io/framewalk/?place=102">进入场景</a> · <a href="https://v.douyin.com/IaBxV9FrWE8/">看抖音</a>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://v.douyin.com/eXnSHuGj_1s/"><img src="docs/covers/school.jpg" width="100%" alt="在抖音观看《太阳当空照 · 再听一遍》"><br><strong>太阳当空照 · 再听一遍</strong></a><br>
-      下班路上，影子还背着小时候的书包。
+      下班路上，影子还背着小时候的书包。<br>
+      <a href="https://fangtong.github.io/framewalk/?place=203">进入场景</a> · <a href="https://v.douyin.com/eXnSHuGj_1s/">看抖音</a>
     </td>
   </tr>
 </table>
@@ -35,6 +39,8 @@ FrameWalk 用 Three.js 把 **4 部作品、159 个地点** 放进一张地图。
 想看一场演唱会怎样从剧本变成镜头？从[九幕剧本](docs/把明年唱给你-演唱会剧本.md)读到[全场 100 镜分镜表](docs/把明年唱给你-分镜.md)，再看看[镜头如何跟随歌手移动](src/live/camera.js)。分镜表里的场景跳转需要在本地构建后使用。
 
 ## 快速开始
+
+**直接在线玩**　[打开 FrameWalk](https://fangtong.github.io/framewalk/)，或直接看[演唱会 60 秒精华](https://fangtong.github.io/framewalk/?film=encore)。首次打开会加载四个世界和配乐，请用支持 WebGL 2 的浏览器访问。
 
 **已有离线网页**　用支持 WebGL 2 的浏览器打开 `index.html`、`荒诞乐园.html`、`太阳当空照.html` 或 `把明年唱给你.html`。这些入口共用同一套布景、播放器和地图。只复制其中一份就能离线游览所有场景。
 
@@ -49,7 +55,9 @@ npm ci
 npm run build
 ```
 
-构建后双击项目根目录里的 HTML 文件即可，无需启动服务器。手机上请用浏览器打开，文件管理器的预览可能无法运行 WebGL。《太阳当空照》和《把明年唱给你》的原录音只保存在本机。构建时若找到对应录音，会用 FFmpeg 拼接序幕。缺少录音的影片可静音播放，场景照常开放。
+构建后双击项目根目录里的 HTML 文件即可，无需启动服务器。手机上请用浏览器打开，文件管理器的预览可能无法运行 WebGL。仓库自带《太阳当空照》和《把明年唱给你》的成片音轨，包括演唱会精华版。构建时若找到本地原始 MP3，会优先使用 FFmpeg 制作的本地版本。
+
+[GitHub Pages 工作流](.github/workflows/pages.yml)在推送到 `main` 后自动构建，只发布 `index.html`。地图、影片和音轨都在这个文件里。
 
 ## 第一次游览
 
@@ -120,7 +128,11 @@ npm run build
 
 白天地图有 30 个地点，夜间地图有 46 个，校园有 35 个，包括明天小学和 34 处片中布景。跨年演唱会另有 48 处布景，每处可切换三个机位。打开 `index.html?place=135` 进入过山车，`index.html?place=203` 到明天小学，`index.html?film=sun&t=131.817` 暂停在两只手隔窗相贴的瞬间。
 
-**逐镜复看**　打开本地 `分镜听审/index.html`，可以在同一页搜索、切换和循环播放已生成的版本。四部作品的五份分镜表共 336 镜。演唱会的精华版从全场选镜，另有独立的复盘页。选《再听一遍》第 59 镜，按 **H** 看动作落点，按 **V** 切换到对应成片。生成方法见[分镜听审说明](分镜听审/README.md)。
+## 分镜听审
+
+[播放器源码](src/storyboard/) · [生成器和测试](scripts/storyboard/) · [生成说明](分镜听审/README.md)
+
+四部作品的五份分镜表共 336 镜。备好轻量版 MP4 后运行 `node scripts/storyboard/build.mjs`，打开本地 `分镜听审/index.html` 即可搜索镜头、试听和循环播放。试试《再听一遍》第 59 镜，按 **H** 看动作落点，按 **V** 切换到对应成片。GitHub Pages 只发布互动首页，分镜听审页在本地生成。
 
 ## 开发与测试
 
@@ -186,7 +198,7 @@ npm run test:videos -- .renders/荒诞乐园-轻量版.mp4
 
 ### 演唱会导出
 
-执行 `npm run build:live` 可单独更新两个演唱会入口，录音缺失时仍可静音漫游。只需封面时，构建后分别执行 `node scripts/live/cover.mjs` 和 `PORTRAIT=1 node scripts/live/cover.mjs`。两张封面的尺寸和精华版发布文案见[演唱会剧本](docs/把明年唱给你-演唱会剧本.md#60-秒精华发布文案)。
+执行 `npm run build:live` 可单独更新两个演唱会入口。只需封面时，构建后分别执行 `node scripts/live/cover.mjs` 和 `PORTRAIT=1 node scripts/live/cover.mjs`。两张封面的尺寸和精华版发布文案见[演唱会剧本](docs/把明年唱给你-演唱会剧本.md#60-秒精华发布文案)。
 
 将本次排过时码的原录音放在本机 `.sound/live.mp3`。执行 `npm run render:live` 会制作 720p60 轻量版、横屏封面、舞台地图、图文剧本和分镜听审页。执行 `npm run test:live` 可复查机位、歌词、链接与成片，`npm run test:live:play` 用于实时播完整场。
 

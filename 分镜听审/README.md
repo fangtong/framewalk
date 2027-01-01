@@ -1,6 +1,8 @@
 # FrameWalk 分镜听审
 
-在本地用浏览器打开 `分镜听审/index.html`。页面内嵌录音和定帧，仓库只提供生成工具。刚下载源码时，请先按[生成说明](#重新生成)准备所需的影片和录音。
+[播放器源码](../src/storyboard/) · [分镜生成器](../scripts/storyboard/) · [回归测试](../scripts/storyboard/test.mjs)
+
+按[生成说明](#重新生成)准备轻量版 MP4，生成后用浏览器打开本地 `分镜听审/index.html`。播放器和分镜生成器共用[音轨选择逻辑](../scripts/soundtracks.mjs)。《太阳当空照》和《把明年唱给你》可直接使用仓库内含序幕的成片音轨。制作新剪辑时，若本机有对应的原始 MP3，则优先使用本地混音。
 
 四首曲目的五份剪辑共 336 镜。只复制 `index.html` 也能离线听录音、看逐镜定帧与分镜说明。《太阳当空照 · 再听一遍》在完整录音前保留四秒写信的序幕。
 
@@ -10,7 +12,7 @@
 
 | 本地单曲页 | 时长 | 分镜 | 听审内容 |
 | --- | ---: | ---: | --- |
-| `稳稳地接住你-分镜.html` | 01:30.900 | 7 章 · 31 镜 | 原声版，含口白，38 句、237 个字音标记 |
+| `稳稳地接住你-分镜.html` | 01:30.900 | 7 章 · 31 镜 | 默认器乐版。本地原声版含口白，38 句、237 个字音标记 |
 | `荒诞乐园-短版-分镜.html` | 00:29.605 | 7 章 · 37 镜 | 含出票序幕，8 句、89 个字音标记 |
 | `荒诞乐园-完整版-分镜.html` | 03:10.704 | 8 章 · 98 镜 | 48 句、165 个词组标记 |
 | `太阳当空照-分镜.html` | 02:41.780 | 9 章 · 70 镜 | [《再听一遍》](../docs/再听一遍-分镜.md)，60 句、384 个字音标记 |
@@ -41,10 +43,8 @@
 # 原声版使用 .sound/spring-original.m4a 和与它对齐的轻量版 MP4
 node scripts/storyboard/build.mjs spring
 node scripts/storyboard/build.mjs zt full
-# 校园主片需要 .sound/sky.mp3。缺少校园轻量版时请先运行 npm run render:sun
-npm run board:sun
-# 演唱会需要 .sound/live.mp3 及根目录下的轻量版视频
-node scripts/storyboard/build.mjs live
+# 已有两份轻量版视频时，可以只生成校园和演唱会两页
+node scripts/storyboard/build.mjs sun live
 
 # 备齐所有成片和音轨后，统一生成并校验
 node scripts/storyboard/build.mjs

@@ -1,8 +1,5 @@
-import { buildSound } from './school-audio.mjs';
-import { existsSync } from 'node:fs';
-import { edition, encoreAudio, recording } from './live/audio.mjs';
+import { sunMix, liveMix, encoreMix } from './soundtracks.mjs';
 import { films, movieFor } from '../src/film.js';
-import { music } from './school/recording.mjs';
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { springAudio, springMime, springVocals } from './spring-audio.mjs';
@@ -31,12 +28,13 @@ const script =
   JSON.stringify(thumbs) +
   ';\n' +
   outputFiles[0].text.replaceAll('</script', '<\\/script');
-// A source checkout can be explored without the privately supplied track.
-const sunSong = process.env.SILENT_SUN !== '1' && existsSync(music)
-  ? 'src="' + (await data(buildSound(), 'audio/mp4')) + '"'
-  : '';
-const concertSong = existsSync(recording) && process.env.SILENT_LIVE !== '1' ? 'src="' + (await data(edition(), 'audio/mp4')) + '"' : '';
-const shortSong = concertSong ? 'src="' + (await data(encoreAudio(), 'audio/mp4')) + '"' : '';
+async function soundtrack(muted, mix) {
+  if (muted === '1') return '';
+  return 'src="' + (await data(mix(), 'audio/mp4')) + '"';
+}
+const sunSong = await soundtrack(process.env.SILENT_SUN, sunMix);
+const concertSong = await soundtrack(process.env.SILENT_LIVE, liveMix);
+const shortSong = await soundtrack(process.env.SILENT_LIVE, encoreMix);
 const player = (await readFile('src/shell.html', 'utf8'))
   .replace('/*SOUND*/', await data(springAudio, springMime))
   .replace('/*NIGHT_SOUND*/', await data('assets/zt-full.m4a', 'audio/mp4'))
