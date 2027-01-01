@@ -8,8 +8,10 @@ import { sites, MAIN } from './visit.js';
 const $ = (id) => document.getElementById(id);
 const canvas = document.querySelector('canvas');
 const params = new URLSearchParams(location.search);
+const welcome = $('welcome');
 
 if (params.has('capture')) {
+  welcome.remove();
   capture(canvas, params);
 } else {
   try {
@@ -56,8 +58,14 @@ if (params.has('capture')) {
       tour.enter(target, null, null, edition);
     }
     if (params.has('test')) window.tour = tour;
+    // Both player() and tour.enter() draw synchronously. Keep the cover
+    // through the first paint, then reveal the canvas underneath.
+    $('arrival').value = 100;
+    $('arrival-message').textContent = '准备就绪';
+    requestAnimationFrame(() => requestAnimationFrame(() => welcome.remove()));
   } catch (error) {
     console.error(error);
+    welcome.remove();
     $('stage').hidden = true;
     $('oops').hidden = false;
   }

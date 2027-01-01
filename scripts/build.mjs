@@ -35,7 +35,8 @@ async function soundtrack(muted, mix) {
 const sunSong = await soundtrack(process.env.SILENT_SUN, sunMix);
 const concertSong = await soundtrack(process.env.SILENT_LIVE, liveMix);
 const shortSong = await soundtrack(process.env.SILENT_LIVE, encoreMix);
-const player = (await readFile('src/shell.html', 'utf8'))
+const shell = (await readFile('src/shell.html', 'utf8'))
+  .replace('/*LOADING_STYLE*/', await readFile('src/loading.css', 'utf8'))
   .replace('/*SOUND*/', await data(springAudio, springMime))
   .replace('/*NIGHT_SOUND*/', await data('assets/zt-full.m4a', 'audio/mp4'))
   .replace('/*ZT_SOUND*/', await data('assets/zt-stage.m4a', 'audio/mp4'))
@@ -45,6 +46,12 @@ const player = (await readFile('src/shell.html', 'utf8'))
   .replace('/*TOUR_STYLE*/', await readFile('src/roam.css', 'utf8'))
   .replace('<!--TOUR-->', await readFile('src/roam.html', 'utf8'))
   .replace('/*APP*/', () => script);
+// The browser parses the embedded tracks in order. Mark the portion of the
+// document already received without fetching the page a second time.
+const player = shell.replace(/<\/audio>/g, (tag, offset) => {
+  const percent = Math.floor(100 * (offset + tag.length) / shell.length);
+  return tag + '<script>document.getElementById("arrival").value=' + percent + '</script>';
+});
 const dest = process.env.PREVIEW === '1' ? '.renders/' : '';
 if (dest) await mkdir(dest, { recursive: true });
 

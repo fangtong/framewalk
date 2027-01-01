@@ -1,0 +1,98 @@
+/* Keep the welcome screen independent of the music, thumbnails and WebGL. */
+#welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 44%, #534283 0, transparent 55%),
+    linear-gradient(#141732, #292453 60%, #554478);
+}
+#welcome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ffe3ad99 1px, transparent 1.6px) 0 0 / 173px 151px,
+    radial-gradient(circle, #ddedff70 1px, transparent 1.5px) 27px 38px / 113px 127px;
+  mask-image: radial-gradient(ellipse, transparent 12%, black 85%);
+}
+.arrival-card {
+  position: relative;
+  width: min(76vw, 296px);
+  padding: 16px 0;
+  color: #fff8eb;
+}
+.arrival-card svg {
+  display: block;
+  width: min(100%, 192px);
+  height: clamp(74px, 19vh, 136px);
+  stroke: none;
+  margin: auto;
+}
+.traveler {
+  animation: hover-block 2s ease-in-out infinite alternate;
+}
+@keyframes hover-block {
+  to { transform: translateY(-10px); }
+}
+.arrival-title {
+  font-size: clamp(32px, 6vh, 44px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  text-shadow: 0 4px #211936;
+}
+.arrival-subtitle {
+  color: #ffdc94;
+  font-weight: 600;
+  letter-spacing: 0.45em;
+  padding-left: 0.45em;
+}
+#arrival {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin: clamp(18px, 5vh, 38px) auto 14px;
+  accent-color: #ffcf77;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #151534aa;
+}
+#arrival::-webkit-progress-bar { background: transparent; }
+#arrival:indeterminate {
+  appearance: none;
+  background: #151534aa linear-gradient(90deg, transparent, #ffcf77, transparent) no-repeat;
+  background-size: 42% 100%;
+  animation: reading-page 1.2s ease-in-out infinite alternate;
+}
+@keyframes reading-page {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+#arrival::-webkit-progress-value {
+  background: linear-gradient(90deg, #ff945e, #ffe8a2);
+  border-radius: 8px;
+  transition: width 0.4s ease;
+}
+#arrival::-moz-progress-bar { background: #ffcf77; }
+#arrival-message { font-size: 14px; color: #eee8ff; }
+.arrival-retry {
+  visibility: hidden;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #dad1f6;
+  animation: show-retry 0s 15s forwards;
+}
+.arrival-retry a { color: #ffe09b; text-underline-offset: 3px; }
+@keyframes show-retry {
+  to { visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .traveler, #arrival:indeterminate { animation: none; }
+  #arrival::-webkit-progress-value { transition: none; }
+}

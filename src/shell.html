@@ -254,10 +254,35 @@
           transition: none !important;
         }
       }
+    /*LOADING_STYLE*/
     /*TOUR_STYLE*/
     </style>
   </head>
   <body data-home="17">
+    <div id="welcome">
+      <div class="arrival-card">
+        <svg viewBox="0 0 192 136" width="192" height="136" aria-hidden="true">
+          <ellipse cx="96" cy="126" rx="38" ry="5" fill="#100f2a" opacity=".4"/>
+          <g class="traveler">
+            <path fill="#ffb457" d="M50 49h73v62H50z"/>
+            <path fill="#ff8651" d="M123 49l19-12v59l-19 15z"/>
+            <path fill="#ffe49c" d="M50 49l19-12h73l-19 12z"/>
+            <path fill="#ff9959" d="M50 102h73v9H50z"/>
+            <path fill="#482c46" d="M65 68h8v12h-8zm36 0h8v12h-8zM81 81h12v5H81z"/>
+            <path fill="#ff7b61" d="M59 82h14v6H59zm42 0h14v6h-14z"/>
+            <path fill="#7ce6cb" d="M91 42V30H81V20H66v10h9v6h10v6zm0-11V20h9v-7h15v10h-9v7H96v12h-5z"/>
+          </g>
+          <path fill="#ffe69e" d="M26 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3zm132-28 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+          <path fill="#a6e9ff" d="M38 23h5v5h-5zm117 70h6v6h-6zm18-37h4v4h-4zM29 95h4v4h-4z"/>
+        </svg>
+        <div class="arrival-title">FrameWalk</div>
+        <div class="arrival-subtitle">帧间漫游</div>
+        <progress id="arrival" max="100" aria-label="页面加载进度"></progress>
+        <div id="arrival-message" role="status">正在加载音乐和场景…</div>
+        <div class="arrival-retry">等得有点久？<a href="">重新加载</a></div>
+        <noscript>请启用 JavaScript 后重新加载。</noscript>
+      </div>
+    </div>
     <main id="stage" class="sleeping" aria-label="稳稳地接住你">
       <canvas id="film" aria-label="正在播放体素动画《稳稳地接住你》"></canvas>
       <audio id="track" preload="auto" src="/*SOUND*/"></audio>
@@ -266,6 +291,9 @@
       <audio id="liveTrack" preload="metadata" /*LIVE_SOUND*/></audio>
       <audio id="encoreTrack" preload="metadata" /*ENCORE_SOUND*/></audio>
       <audio id="sunTrack" preload="metadata" /*SUN_SOUND*/></audio>
+      <script>
+        document.getElementById('arrival-message').textContent = '正在准备场景…';
+      </script>
 
       <!--TOUR-->
       <header id="phone-title">
