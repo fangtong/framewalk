@@ -241,6 +241,6 @@ npm run test:live:screen
 
 - 《把明年唱给你》用本机录音，前面加 3.6 秒按键声。导播台里的选择框按 [Google 公布的模型名](https://aistudio.google.com/docs/models)编排，选中 [Gemini Neon](https://aistudio.google.com/docs/models/gemini-4-neon) 的画面是离线演出的剧情道具。
 
-- 《稳稳地接住你》参考八八猫的[原视频](https://v.douyin.com/d4fdvE0CqIA/)，角色、布景和镜头使用 Three.js 重绘，本机版使用下载视频的原声。把原始 `babamiao_catch_you.m4a` 放在 `.sound/spring-original.m4a` 后构建即可启用原声与逐字字幕。缺少这份录音时使用项目自制的 `assets/spring.mp3` 器乐配乐。片中的 GPT 菜单是剧情道具，不调用外部模型服务。
+- 《稳稳地接住你》参考八八猫的[原视频](https://v.douyin.com/d4fdvE0CqIA/)，角色、布景和镜头使用 Three.js 重绘。在线和离线版本默认使用原声与逐字字幕。构建时优先读取本机的 `.sound/spring-original.m4a`，没有该文件时使用仓库内的 `assets/spring-original.m4a`。运行 `SPRING_INSTRUMENTAL=1 npm run build` 可改用项目自制的器乐配乐。片中的 GPT 菜单是剧情道具，不调用外部模型服务。
 - 《荒诞乐园》使用 ZT 的同名歌曲。短版与完整版分别编排镜头和歌词，相关录音及歌词的权利归各自权利人所有。公开分发前请确认素材授权。
 - 三维渲染使用 [Three.js](https://threejs.org/)，构建时会将 [Three.js 许可声明](assets/THREE-LICENSE.txt) 嵌入离线网页。

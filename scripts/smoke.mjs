@@ -37,7 +37,15 @@ try {
   await page.waitForFunction(() => document.getElementById('track').currentTime > 0.35, null, { timeout: 6000 });
   let playing = await state();
   console.log('started', playing);
-  assert.ok(!playing.hidden && playing.position > 0 && Math.abs(playing.duration - 90.9) < 0.12);
+  assert.ok(!playing.hidden && playing.position > 0);
+  const instrumental = process.env.SPRING_INSTRUMENTAL === '1';
+  assert.equal(await page.locator('#cc').evaluate((el) => el.hidden), instrumental);
+  if (!instrumental) {
+    assert.ok(await page.locator('#track').evaluate((el) => el.src.startsWith('data:audio/mp4;base64,')));
+    assert.ok(Math.abs(playing.duration - 90.88) < 0.01);
+  } else {
+    assert.ok(Math.abs(playing.duration - 90.9) < 0.12);
+  }
   await page.keyboard.press('Space');
   await page.waitForTimeout(148);
   const stop = await state();
