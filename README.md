@@ -1,30 +1,38 @@
 <h1 align="center">FrameWalk · 帧间漫游</h1>
 
 <p align="center">
-  <strong>走进画面，成为故事的一部分。</strong><br>
-  <em>Step into the frame. Become part of the story.</em>
+  <strong>看见过山车，按 V 走进画面，再按 E 坐上去。</strong><br>
+  <em>Step into an animated film and explore its world in 3D.</em>
 </p>
 
 <p align="center">
-  <img src="assets/places/17.webp" width="24%" alt="白天的心愿广场，巨大的小方块伸出手掌">
-  <img src="assets/places/102.webp" width="24%" alt="夜晚的荒诞乐园入口，摩天轮和霓虹招牌亮起">
-  <img src="assets/places/203.webp" width="24%" alt="阳光照进明天小学，两位小伙伴在校门口等你">
-  <img src="assets/places/402.webp" width="24%" alt="《把明年唱给你》演唱会的向日葵主舞台">
+  <a href="#抖音作品">看成片</a> · <a href="#快速开始">离线体验</a> · <a href="#第一次游览">游览路线</a> · <a href="#开发与测试">看源码</a>
 </p>
 
-FrameWalk 是一个用 Three.js 搭建的交互式音乐世界。四部作品共用一张地图，开放了 **159 个地点**。在离线网页里，等过山车开到眼前，按 **V** 走进画面，再按 **E** 坐上车。音乐继续播放，镜头由你控制。
+FrameWalk 用 Three.js 把 **4 部作品、159 个地点** 放进一张地图。影片播放时，点「进入场景」就能接管镜头。音乐继续，你可以走到舞台第一排、飞过校门，或回到刚才那一秒接着看。电脑和手机都能离线游览。
 
 ## 抖音作品
 
-点击片名即可在抖音观看 **@曈曈100579552** 发布的成片。想走进画面，打开右栏的离线网页即可。首次使用请看[快速开始](#快速开始)。
+点击封面或片名，在抖音观看 **@曈曈100579552** 发布的成片。
 
-| 抖音作品页 | 片中一幕 | 离线互动入口 |
-| --- | --- | --- |
-| [《把明年唱给你》](https://v.douyin.com/EUc5kYrbWFo/) | 跨年演唱会的第 39 秒，星澜把麦克风递给你。 | 打开 `把明年唱给你-精华版.html`，递麦时按 **V** 入场，按 **X** 换机位。 |
-| [《荒诞乐园》](https://v.douyin.com/IaBxV9FrWE8/) | 给想象力放个假，坐上月牙下的烦恼过山车。 | 打开 `荒诞乐园.html`，按 **M** 展开地图，选「坐过山车」。 |
-| [《太阳当空照 · 再听一遍》](https://v.douyin.com/eXnSHuGj_1s/) | 下班路上，墙上的影子还背着小时候的书包。 | 打开 `太阳当空照.html`，点「看全片」，在 **00:33** 按 **V** 走进影子长街。 |
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://v.douyin.com/EUc5kYrbWFo/"><img src="docs/covers/concert.jpg" width="100%" alt="在抖音观看《把明年唱给你》跨年演唱会"><br><strong>把明年唱给你</strong></a><br>
+      第 39 秒，星澜把麦克风递给你。
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://v.douyin.com/IaBxV9FrWE8/"><img src="docs/covers/midnight.jpg" width="100%" alt="在抖音观看《荒诞乐园》"><br><strong>荒诞乐园</strong></a><br>
+      给想象力放个假，坐上月牙下的过山车。
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://v.douyin.com/eXnSHuGj_1s/"><img src="docs/covers/school.jpg" width="100%" alt="在抖音观看《太阳当空照 · 再听一遍》"><br><strong>太阳当空照 · 再听一遍</strong></a><br>
+      下班路上，影子还背着小时候的书包。
+    </td>
+  </tr>
+</table>
 
-从 `index.html` 出发会先到《稳稳地接住你》的心愿广场。点顶部的作品名，随时可以去另外三个世界。
+想看一场演唱会怎样从剧本变成镜头？从[九幕剧本](docs/把明年唱给你-演唱会剧本.md)读到[全场 100 镜分镜表](docs/把明年唱给你-分镜.md)，再看看[镜头如何跟随歌手移动](src/live/camera.js)。分镜表里的场景跳转需要在本地构建后使用。
 
 ## 快速开始
 
@@ -44,6 +52,21 @@ npm run build
 构建后双击项目根目录里的 HTML 文件即可，无需启动服务器。手机上请用浏览器打开，文件管理器的预览可能无法运行 WebGL。《太阳当空照》和《把明年唱给你》的原录音只保存在本机。构建时若找到对应录音，会用 FFmpeg 拼接序幕。缺少录音的影片可静音播放，场景照常开放。
 
 ## 第一次游览
+
+<p align="center">
+  <img src="assets/places/17.webp" width="24%" alt="白天的心愿广场，巨大的小方块伸出手掌">
+  <img src="assets/places/102.webp" width="24%" alt="夜晚的荒诞乐园入口，摩天轮和霓虹招牌亮起">
+  <img src="assets/places/203.webp" width="24%" alt="阳光照进明天小学，两位小伙伴在校门口等你">
+  <img src="assets/places/402.webp" width="24%" alt="《把明年唱给你》演唱会的向日葵主舞台">
+</p>
+
+从 `index.html` 出发会先到《稳稳地接住你》的心愿广场。点顶部的作品名就能切换世界。也可以直接打开下面的离线网页。
+
+| 想体验什么 | 打开文件 | 第一步 |
+| --- | --- | --- |
+| 接过星澜的话筒 | `把明年唱给你-精华版.html` | 第 39 秒按 **V** 入场，按 **X** 换机位。 |
+| 坐上烦恼过山车 | `荒诞乐园.html` | 按 **M** 展开地图，选「坐过山车」。 |
+| 走进影子长街 | `太阳当空照.html` | 点「看全片」，在 **00:33** 按 **V** 走进画面。 |
 
 | 烦恼过山车 | 唱歌的邮筒 | 逐月鲸 |
 | :---: | :---: | :---: |
