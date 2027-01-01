@@ -11,6 +11,9 @@ import { kites, present, studio } from './flight.js';
 import { intro, compile, finale } from './editor.js';
 import { choir, buildUp, encore, archipelago } from './festival.js';
 import { midnight } from './midnight.js';
+import { concert, live } from './live/film.js';
+import { encore as highlights } from './live/encore.js';
+import { verticalLens, verticalWords } from './live/portrait.js';
 import { school, sun } from './school.js';
 
 import { springFrames, springLyrics } from './spring-score.js';
@@ -104,6 +107,7 @@ export const films = {
     sets: midnight.map((x) => x[2]),
   },
   school,
+  concert,
 };
 // Multiple music cuts can share destinations. Register the physical sets
 // once, independently of soundtrack variants or the value of their IDs.
@@ -115,7 +119,7 @@ for (const movie of parks) {
     byPlace.set(id, movie);
   }
 }
-films.sun = sun;
+Object.assign(films, { sun, live, encore: highlights });
 films.zt = musicCut(films.midnight);
 films.full = musicCut(films.midnight, true);
 const north = new T.Vector3(0, 1, 0);
@@ -141,12 +145,13 @@ function compose(w, s, progress) {
   w.fx.streak *= 0.721;
 }
 export const movieFor = (id) => byPlace.get(id);
-export function buildSet(engine, index, prepare, cue) {
+export function buildSet(engine, index, prepare, cue, portrait = false) {
   const movie = movieFor(index);
   if (!movie) throw new Error('No such set ' + index);
   const shot = movie.ids.indexOf(index);
   const w = new World(engine, movie.locations?.[shot].seed ?? movie.seed ?? index * 11 + 9);
   w.cue = cue;
+  w.portrait = portrait;
   w.placeId = index;
   if (prepare) {
     w.exploring = true;
@@ -168,6 +173,18 @@ export class Film {
     this.index = -1;
     this.cache = new Map();
   }
+  turnPortrait(vertical = true, width = this.engine.width) {
+    if (this.movie !== films.encore) throw Error('Portrait lenses belong to the one-minute cut');
+    const aspect = vertical ? 9 / 16 : 16 / 9;
+    if (!!this.portrait !== vertical && this.cache.size) {
+      this.clear();
+      this.marquee = new Marquee(this.movie);
+    }
+    this.portrait = vertical;
+    this.engine.resize(width, this.engine.quality, aspect);
+    this.marquee.cam.aspect = aspect;
+    this.marquee.cam.updateProjectionMatrix();
+  }
   // Native camera cues can share the same physical set across a cut.
   // Other edits can rebuild a set with different lighting or choreography.
   cacheKey(i) {
@@ -176,7 +193,7 @@ export class Film {
   scene(i) {
     const key = this.cacheKey(i);
     if (this.cache.has(key)) return this.cache.get(key);
-    const w = buildSet(this.engine, this.movie.ids[i], null, this.movie.segments?.[i]?.cue);
+    const w = buildSet(this.engine, this.movie.ids[i], null, this.movie.segments?.[i]?.cue, this.portrait);
     this.cache.set(key, w);
     return w;
   }
@@ -188,7 +205,7 @@ export class Film {
     this.world = null;
     this.index = -1;
   }
-  render(time) {
+  render(time, output = null) {
     // A range input can round a 60 Hz timestamp a few decimal places below a cut.
     if (this.movie === films.spring) {
       const frameTime = Math.round(time * 60) / 60;
@@ -218,12 +235,15 @@ export class Film {
       w.beat = this.movie.beatAt(time);
       w.singing = this.showLyrics && this.movie.pickup ? line : null;
       w.songTime = time;
+      w.beatOffset = shot.beatOffset ?? 0;
       w.frame(local, shot.length, shot.base + local);
       if (!shot.nativeLens) compose(w, shot, p);
+      if (this.portrait) verticalLens(w, this.movie.shots[i].source, p);
     } else this.world.frame(time - start, end - start, time);
     const type = this.showLyrics && !(this.externalCaptions && this.movie.marquee) && this.marquee;
     if (type) type.prepare(time, this.captionOffset);
-    this.engine.draw(this.world, time, type);
+    if (this.portrait && type?.active) verticalWords(type.active, line);
+    this.engine.draw(this.world, time, type, output);
     if (this.captions && this.showLyrics && !this.externalCaptions && line)
       this.captions.draw(this.engine, line, time, this.captionOffset);
   }

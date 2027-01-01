@@ -1155,7 +1155,7 @@ body.exploring #stage {
 @media (max-width: 540px) {
   #park-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 4px;
   }
   #park-tabs button {
@@ -1204,5 +1204,95 @@ body.exploring #stage {
   }
   #roam .world-links svg {
     display: none;
+  }
+}
+/* Concert camera positions share the visitor's free camera. */
+#roam #live-angle[hidden] {
+  display: none;
+}
+#roam #live-angle {
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #bcfff4;
+  border-color: #91fff694;
+  background: linear-gradient(124deg,#105267ee,#133154ed);
+}
+#roam[data-park-id="concert"] #watch {
+  background: linear-gradient(120deg,#164578fa,#263576f0);
+  color: #fff6ce;
+}
+.tabs [data-park='concert'][aria-pressed='true'] {
+  background: #93efde;
+}
+@media (min-width:741px) and (max-width:944px) {
+  #roam[data-park-id="concert"] .world-links svg {display:none}
+  #roam[data-park-id="concert"] .world-links button {font-size:12px;padding:0 9px}
+}
+@media (max-width:740px) {
+  #roam #live-angle {height:32px;font-size:12px;padding:0 10px;gap:5px}
+}
+@media (max-width:357px) {
+  #roam[data-park-id="concert"] .world-links svg {display:none}
+}
+#roam[data-park-id="concert"] #aim {
+  display: none;
+}
+/* Keep the on-stage action and the two touch controls apart on narrow screens. */
+@media (max-width: 412px) and (orientation: portrait) {
+  #roam[data-park-id="concert"] #interact {
+    left: calc(50% + 19px);
+    bottom: calc(var(--padBot) + 102px);
+    padding: 8px 10px;
+  }
+  #roam[data-park-id="concert"] #pad {
+    width: clamp(84px, 23vw, 96px);
+    height: clamp(84px, 23vw, 96px);
+    left: var(--padX);
+    bottom: calc(var(--padBot) + 73px);
+  }
+  #roam[data-park-id="concert"] #touch-lift {
+    right: var(--padX);
+  }
+}
+/* The one-minute concert has dedicated vertical cameras and lettering.
+   Use the available middle slot without cutting off the sides of the shot. */
+@media (max-aspect-ratio: 4/5) and (min-height: 540px) {
+  body.film-mode #stage[data-cut='encore'] {
+    --crown: calc(max(env(safe-area-inset-top), 3dvh, 14px) + 49px);
+    --controls: calc(max(82px, 11.1dvh) + env(safe-area-inset-bottom));
+    grid-template-rows: var(--crown) minmax(0, 1fr) var(--controls);
+    grid-template-columns: 100%;
+    background: radial-gradient(ellipse at 40% 33%, #282446 0, #100d1d 85%);
+  }
+  body.film-mode #stage[data-cut='encore'] canvas {
+    display: block;
+    place-self: center;
+    width: min(100vw, (100dvh - var(--crown) - var(--controls)) * .5625);
+    height: auto;
+    aspect-ratio: 9 / 16;
+  }
+  body.film-mode #stage[data-cut='encore'] :is(#phone-title, #phone-lines) {
+    display: none;
+  }
+  body.film-mode #stage[data-cut='encore'] #bar {
+    grid-row: 3;
+    padding-block-start: 3px;
+  }
+  body.film-mode #stage[data-cut='encore'] #hint {
+    top: var(--crown);
+    color: #fff2c5;
+    padding: 7px 12px;
+    border-radius: 99px;
+    background: #181630df;
+  }
+  body.film-mode #stage[data-cut='encore'] #notice {
+    grid-area: 2 / 1 / 3 / 2;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: #171122de;
   }
 }

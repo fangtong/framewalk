@@ -1,6 +1,8 @@
 // High-resolution delivery using WebCodecs on a hardware-accelerated browser.
 // Every decoded timestamp is verified before muxing, so an encoder that drops
 // or reorders frames cannot silently shorten the animation.
+import { pathToFileURL } from 'node:url';
+import { edition, encoreAudio } from './live/audio.mjs';
 import { openFilm } from './browser.mjs';
 import { open, mkdir, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -10,23 +12,26 @@ import { films } from '../src/film.js';
 import { buildSound } from './school-audio.mjs';
 import { springAudio, springVocals } from './spring-audio.mjs';
 const story = process.env.STORY === 'midnight' ? 'zt' : process.env.STORY || 'spring';
-if (!['spring', 'zt', 'full', 'sun'].includes(story))
-  throw Error('STORY must be spring, zt, full or sun');
+if (!['spring', 'zt', 'full', 'sun', 'live', 'encore'].includes(story))
+  throw Error('STORY must be spring, zt, full, sun, live or encore');
 process.env.STORY = story;
-const sun = story === 'sun',
-  night = !sun && story !== 'spring',
+const encore = story === 'encore',
+  portrait = encore && process.env.PORTRAIT === '1',
+  live = story === 'live' || encore,
+  sun = story === 'sun',
+  night = !live && !sun && story !== 'spring',
   long = story === 'full';
 const { duration, sound } = films[story];
 const title = films[story].title;
-const width = +(process.env.WIDTH || (long ? 1280 : 1920)),
-  height = (width * 9) / 16;
+const width = +(process.env.WIDTH || (portrait ? 1008 : long ? 1280 : 1920)),
+  height = portrait ? (width * 16) / 9 : (width * 9) / 16;
 const fps = +(process.env.FPS || 60),
   start = +(process.env.START || 0),
   end = +(process.env.END || duration);
 if (
   !Number.isInteger(width) ||
-  width > (long ? 1280 : 1920) ||
-  width % 32 ||
+  width > (portrait ? 1080 : long ? 1280 : 1920) ||
+  width % (portrait ? 144 : 32) ||
   width < 320 ||
   !Number.isFinite(fps) ||
   fps <= 0 ||
@@ -35,35 +40,37 @@ if (
   !(end > start)
 ) {
   throw Error(
-    'Check WIDTH (multiple of 32, maximum 1920, full cut maximum 1280), FPS, START and END (inside the selected movie)'
+    'Check WIDTH (multiple of 32 ≤1920, 9:16 multiple of 144 ≤1080, full cut ≤1280), FPS, START and END'
   );
 }
 const total = Math.round((end - start) * fps);
 const codec = process.env.CODEC || 'avc1.64002a';
-const compact = long && process.env.COMPACT !== '0';
+const compact = (long || live) && process.env.COMPACT !== '0';
 const hevc = codec.startsWith('hvc'),
-  rate = (compact ? 34 : +(process.env.RATE || (long ? 5.3 : width <= 1280 ? 5.9 : 35))) * 1000000;
-const name = long ? '荒诞乐园-完整版-轻量版' : title + (width <= 1280 || compact ? '-轻量版' : '');
+  rate = (compact ? (live ? 48 : 34) : +(process.env.RATE || (long ? 5.3 : width <= 1280 ? 5.9 : 35))) * 1000000;
+const name = encore ? title + (portrait ? '-竖屏精华版' : '-精华版') : long ? '荒诞乐园-完整版-轻量版' : title + (width <= 1280 || compact ? '-轻量版' : '');
 const out = resolve(process.env.OUTPUT || '.renders/' + name + '.mp4');
 const audio = resolve(
-  process.env.AUDIO || (sun ? buildSound() : night ? 'assets/' + sound : springAudio)
+  process.env.AUDIO || (encore ? encoreAudio() : live ? edition() : sun ? buildSound() : night ? 'assets/' + sound : springAudio)
 );
 const offset = +(process.env.OFFSET || 0);
 const passThrough =
-  (sun || night || (story === 'spring' && springVocals)) &&
+  (live || sun || night || (story === 'spring' && springVocals)) &&
   !process.env.AUDIO && offset === 0 && start === 0 && end === duration;
 const path = out + (hevc ? '.hevc.tmp' : '.h264.tmp');
 await mkdir(dirname(out), { recursive: true });
 await stat(audio);
-const { page, browser, errors } = await openFilm(width, +(process.env.QUALITY || 2));
+const source = live ? pathToFileURL(resolve((process.env.PREVIEW === '1' ? '.renders/' : '') + title + '.html')).href : null;
+const { page, browser, errors } = await openFilm(width, +(process.env.QUALITY || 2), false, source);
 const file = await open(path, 'w');
 const started = Date.now();
 let markers;
 try {
+  if (portrait) await page.evaluate(() => window.film.turnPortrait());
   const { markers: chapters } = await page.evaluate(() => window.timeline);
   markers = chapters
     .filter(
-      ([s], j) => sun || night || j === 0 || [1, 6, 8, 11, 14, 17, 18, 22, 24, 25, 26, 28, 29, 30].includes(j)
+      ([s], j) => live || sun || night || j === 0 || [1, 6, 8, 11, 14, 17, 18, 22, 24, 25, 26, 28, 29, 30].includes(j)
     )
     .filter(([s]) => s < end);
   console.log(width, height, codec, rate, fps, total, 'frames');
@@ -72,7 +79,7 @@ try {
   for (let base = 0; base < total; base += chunkLength) {
     const stop = Math.min(total, base + chunkLength);
     const result = await page.evaluate(
-      async ({ base, stop, start, fps, width, height, hevc, codec, rate, chapters }) => {
+      async ({ base, stop, start, fps, width, height, hevc, codec, rate, chapters, sampled }) => {
         const config = {
           width,
           height,
@@ -103,7 +110,8 @@ try {
         for (let i = base; i < stop; i++) {
           if (fail) throw Error(fail);
           const t = start + i / fps;
-          window.render(t);
+          if (sampled) window.expose(t, fps);
+          else window.render(t);
           if (window.film.engine.r.getContext().isContextLost()) throw Error('GPU context unavailable');
           const frame = new window.VideoFrame(canvas, {
             timestamp: micros(i),
@@ -129,7 +137,7 @@ try {
           reader.readAsDataURL(blob);
         });
       },
-      { base, stop, start, fps, width, height, hevc, codec, rate, chapters }
+      { base, stop, start, fps, width, height, hevc, codec, rate, chapters, sampled: live && process.env.SHUTTER !== '0' }
     );
     if (errors.length) throw Error(errors.join('\n'));
     const bytes = Buffer.from(result, 'base64');
@@ -150,7 +158,7 @@ const metadata =
   title +
   '\n' +
   markers
-    .flatMap(([time, title], i) => {
+    .flatMap(([time, chapterName], i) => {
       const from = Math.max(0, time - start),
         to = Math.min(end, markers[i + 1]?.[0] ?? end) - start;
       if (to <= from) return [];
@@ -159,7 +167,7 @@ const metadata =
         'TIMEBASE=1/1000',
         'START=' + Math.round(from * 1000),
         'END=' + Math.round(to * 1000),
-        'title=' + title,
+        'title=' + chapterName,
       ];
     })
     .join('\n') +
@@ -171,18 +179,21 @@ const passLog = path + '.stats';
 const compactVideo = [
   '-c:v',
   'libx264',
+  ...(portrait && width > 720 ? ['-vf', 'scale=720:1280:flags=lanczos'] : live && width > 1280 ? ['-vf', 'scale=1280:720:flags=lanczos'] : []),
   '-preset',
-  'medium',
+  live ? 'slow' : 'medium',
   '-threads',
   '7',
   '-pix_fmt',
   'yuv420p',
   '-b:v',
-  '3920k',
+  encore ? '5150k' : live ? '4260k' : '3920k',
   '-maxrate',
-  '6500k',
+  encore ? '7200k' : live ? '6350k' : '6500k',
   '-bufsize',
-  '7800k',
+  encore ? '2300k' : live ? '2240k' : '7800k',
+  // Keep consecutive flashes and jump cuts within a small decode buffer.
+  ...(live ? ['-refs', '3', '-bf', '2', '-x264-params', 'nal-hrd=vbr:rc-lookahead=60'] : []),
   '-g',
   '120',
   '-passlogfile',
@@ -247,11 +258,12 @@ const args = [
     ? ['-c:a', 'copy']
     : ['-af', 'apad', '-t', String(total / fps), '-c:a', 'aac', '-ar', '48000', '-b:a', sun ? '320k' : '256k']),
   ...(passThrough ? ['-movie_timescale', sun ? '48000' : '44100'] : []),
+  ...(live ? ['-metadata', 'comment=方块乐队 · 2027 跨年演唱会'] : []),
   ...(passThrough && night ? ['-metadata', 'comment=音乐《荒诞乐园》 · ZT'] : []),
   '-movflags',
   '+faststart',
   '-metadata',
-  'title=' + title,
+  'title=' + (encore ? name : title),
   out,
 ];
 const ff = spawn('ffmpeg', args, { stdio: ['pipe', 'inherit', 'inherit'] });

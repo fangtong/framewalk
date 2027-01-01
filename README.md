@@ -13,11 +13,13 @@
 
 FrameWalk 是一个用 Three.js 搭建的交互式音乐世界。短片里的过山车开过眼前时，按下 **V**，就能走进那一幕，再按 **E** 坐上车。音乐继续播放，镜头由你控制。
 
-前三部作品在同一张地图上开放了 **111 个地点**。白天去心愿广场坐摩天轮，夜里乘黑猫夜班车追一头鲸。到了明天小学，坐上纸飞机飞过校门，再去看《太阳当空照》。加完班的她想回到小时候，听完那堂总盼着下课的课。
+四部作品在同一张地图上开放了 **159 个地点**。《把明年唱给你》新增了 48 个能自由走动的演唱会场景。白天去心愿广场坐摩天轮，夜里乘黑猫夜班车追一头鲸。到了明天小学，坐上纸飞机飞过校门，再去看《太阳当空照》。加完班的她想回到小时候，听完那堂总盼着下课的课。
 
 ## 快速开始
 
-**已有离线网页**　用支持 WebGL 2 的浏览器打开 `index.html`、`荒诞乐园.html` 或 `太阳当空照.html`。这些入口共用同一套布景、播放器和地图。只复制其中一份就能离线游览所有场景。
+**已有离线网页**　用支持 WebGL 2 的浏览器打开 `index.html`、`荒诞乐园.html`、`太阳当空照.html` 或 `把明年唱给你.html`。这些入口共用同一套布景、播放器和地图。只复制其中一份就能离线游览所有场景。
+
+**直接看精华**　打开 `把明年唱给你-精华版.html` 会从导播间开始播放。手机竖着看是单独取景的 9∶16 版，横过来会换到同一时刻的 16∶9 机位。浏览器若限制自动播放，点一下播放键或声音按钮。
 
 **从源码运行**　安装 Node.js 和 npm 后，在终端执行以下命令。若已下载并解压源码，直接在项目目录里执行最后两行。
 
@@ -28,7 +30,7 @@ npm ci
 npm run build
 ```
 
-构建后双击项目根目录里的 HTML 文件即可，无需启动服务器。手机上请用浏览器打开，文件管理器的预览可能无法运行 WebGL。《太阳当空照》的原录音只保存在本机。本机装有这份录音时，构建会用 FFmpeg 拼接四秒序幕。没有录音时，校园影片可静音播放，场景照常开放。
+构建后双击项目根目录里的 HTML 文件即可，无需启动服务器。手机上请用浏览器打开，文件管理器的预览可能无法运行 WebGL。《太阳当空照》和《把明年唱给你》的原录音只保存在本机。构建时若找到对应录音，会用 FFmpeg 拼接序幕。缺少录音的影片可静音播放，场景照常开放。
 
 ## 第一次游览
 
@@ -53,6 +55,7 @@ npm run build
 | 跳跃或上升、下降 | 空格、Q |
 | 互动、乘坐或离开 | E，按 Esc 也可离座 |
 | 地图、回到起点 | M、R |
+| 演唱会切换机位 | X，或点击「换机位」 |
 | 音乐、天空、全屏 | B、T、G |
 | 拍照、隐藏界面、锁定鼠标 | P、H、L |
 
@@ -62,6 +65,12 @@ npm run build
 
 ## 影片与场景
 
+[《把明年唱给你》](docs/把明年唱给你-演唱会剧本.md)是一场九幕跨年演唱会。打开 `把明年唱给你.html` 从向日葵主舞台入场，点「看全片」从导播台开始。播放到 02:30 按 **V** 站到第一排，按 **X** 切换到延伸台上，按 **E** 重演递麦。直接打开 `把明年唱给你.html?place=answer` 也能到达。
+
+打开演唱会地图里的「精华 60 秒」，可以用 42 个镜头看完 27 处布景。**00:24.34** 看颜色从舞台中心漫上看台，**00:38.42** 看星澜停唱，把麦克风递给你。全场有 54 次颜色随声音铺开，52 次跟着录音中的重音，另两次配合开麦和踩踏板。精华留下了其中 24 次。
+
+想看动作怎么改的，打开本机生成的 `把明年唱给你-动作复查.html`。第 6 段停在竖屏精华的 **00:35.783**，左边是上版，右边是新版。按 **空格** 半速播放，**← →** 逐帧查看，**1–8** 选片段。两边共用同一个视频和一条录音。点下方的「走进」可到对应舞台。另一个文件 `把明年唱给你-复盘.html` 保留全场初版与当前版本的八段创作对照。
+
 [《太阳当空照 · 再听一遍》](docs/再听一遍.md)从成年人的回忆出发。四秒序幕后，早班地铁的玻璃映出小时候的她。
 
 | 影片 | 时长 | 镜头数 | 在 HTML 文件地址末尾添加 |
@@ -70,12 +79,14 @@ npm run build
 | 荒诞乐园 · 短版 | 29.605 秒 | 37 | `?film=zt` |
 | 荒诞乐园 · 完整版 | 190.704 秒 | 98 | `?film=full` |
 | 太阳当空照 · 再听一遍 | 161.780 秒 | 70 | `?film=sun` |
+| 把明年唱给你 · 跨年演唱会 | 171.689 秒 | 100 | `?film=live` |
+| 把明年唱给你 · 精华 | 60.000 秒 | 42 | `?film=encore` |
 
 《荒诞乐园》短版先用约 3.30 秒演完 Codex 出票和穿过午夜钟面的序幕，随后播放原短版录音。8 句歌词按 89 个发音时点编排，立体字跟着车厢、木马和票根运动。手机竖屏还能在画面下方跟读整句。
 
-白天地图有 30 个地点，夜间地图有 46 个，校园有 35 个，包括明天小学和 34 处片中布景。打开 `index.html?place=135` 进入过山车，`index.html?place=203` 到明天小学，`index.html?film=sun&t=131.817` 暂停在两只手隔窗相贴的瞬间。
+白天地图有 30 个地点，夜间地图有 46 个，校园有 35 个，包括明天小学和 34 处片中布景。跨年演唱会另有 48 处布景，每处可切换三个机位。打开 `index.html?place=135` 进入过山车，`index.html?place=203` 到明天小学，`index.html?film=sun&t=131.817` 暂停在两只手隔窗相贴的瞬间。
 
-**逐镜复看**　打开本地 `分镜听审/index.html`，可以在同一页搜索、切换和循环播放已生成的版本。前三部作品的四份剪辑共 236 镜。选《再听一遍》第 59 镜，按 **H** 看动作落点，按 **V** 切换到对应成片。生成方法见[分镜听审说明](分镜听审/README.md)。
+**逐镜复看**　打开本地 `分镜听审/index.html`，可以在同一页搜索、切换和循环播放已生成的版本。四部作品的五份分镜表共 336 镜。演唱会的精华版从全场选镜，另有独立的复盘页。选《再听一遍》第 59 镜，按 **H** 看动作落点，按 **V** 切换到对应成片。生成方法见[分镜听审说明](分镜听审/README.md)。
 
 ## 开发与测试
 
@@ -84,6 +95,12 @@ npm run build
 | 想修改的内容 | 对应文件 |
 | --- | --- |
 | 白天镜头、夜间场景库 | [film.js](src/film.js) · [midnight.js](src/midnight.js) |
+| 演唱会角色与表演 | [idol.js](src/live/idol.js) · [band.js](src/live/band.js) · [control.js](src/live/control.js) |
+| 演唱会镜头、歌词、入场机位 | [story.js](src/live/story.js) · [camera.js](src/live/camera.js) · [score.js](src/live/score.js) · [tour.js](src/live/tour.js) |
+| 演唱会精华剪辑和竖屏机位 | [encore.js](src/live/encore.js) · [portrait.js](src/live/portrait.js) |
+| 表情、手势、拍点和乐器 | [expression.js](src/live/expression.js) · [pulse.js](src/live/pulse.js) |
+| 演唱会互动播放的时间校正、成片快门 | [clock.js](src/live/clock.js) · [shutter.js](src/live/shutter.js) |
+| 鼓点取色、笔触和角色保护 | [splashes.js](src/live/splashes.js) · [ink.js](src/live/ink.js) |
 | 校园布景、漫游落脚点与校门 | [school.js](src/school.js) · [campus-map.js](src/campus-map.js) · [schoolyard.js](src/schoolyard.js) · [campus-rooms.js](src/campus-rooms.js) |
 | 《再听一遍》录音时码、镜头、动作与歌词 | [score.js](src/sky/score.js) · [school-score.js](src/school-score.js) · [school-road.js](src/school-road.js) · [classroom.js](src/classroom.js) · [lesson-lyrics.js](src/lesson-lyrics.js) |
 | Codex 序幕与音频拼接 | [invitation.js](src/invitation.js) · [overture.mjs](scripts/overture.mjs) · [letter.js](src/letter.js) · [school-audio.mjs](scripts/school-audio.mjs) |
@@ -133,7 +150,50 @@ npm run test:videos -- .renders/荒诞乐园-轻量版.mp4
 
 `npm run test:sun:videos` 会单独验证校园主片的两种尺寸。不带路径运行 `npm run test:videos` 会检查前两部的五份成片，验证时长、尺寸、帧数、章节、音频和完整解码。仓库保留源码及构建素材，生成的 HTML、MP4 和压缩包不随源码提交。
 
+### 演唱会导出
+
+执行 `npm run build:live` 可单独更新两个演唱会入口，录音缺失时仍可静音漫游。只需封面时，构建后分别执行 `node scripts/live/cover.mjs` 和 `PORTRAIT=1 node scripts/live/cover.mjs`。两张封面的尺寸和精华版发布文案见[演唱会剧本](docs/把明年唱给你-演唱会剧本.md#60-秒精华发布文案)。
+
+将本次排过时码的原录音放在本机 `.sound/live.mp3`。执行 `npm run render:live` 会制作 720p60 轻量版、横屏封面、舞台地图、图文剧本和分镜听审页。执行 `npm run test:live` 可复查机位、歌词、链接与成片，`npm run test:live:play` 用于实时播完整场。
+
+精华版横屏和竖屏各导出一份 720p60 文件，共用同一条 60 秒音轨，同时生成一张星澜独唱的竖屏封面。复盘页需要保留一份时码相同的初版全场录像。请在重新导出全场前另存初版，设置 `PREVIOUS` 指向它。下面的录音偏移和逐帧检查另需 Python 3 和 NumPy。
+
+```sh
+npm run render:encore
+npm run test:encore
+npm run test:encore:play
+npm run test:encore:wide
+npm run test:live:clock
+npm run test:live:motion
+python3 scripts/live/quality.py
+PREVIOUS=/本机路径/初版.mp4 npm run review:live
+npm run test:live:review
+```
+
+### 演唱会动作复查
+
+播放器沿屏幕刷新时间推进动作，逐步校正录音设备分块上报的时差。跳转、循环和进入舞台时可直接定位。换景前分批上传下一个舞台的静态模型，观众荧光棒和颜料粒子等动态模型在实际姿态确定后再绘制。运行 `npm run test:live:preload` 可在横竖屏分别对比七个镜头，检查连续播放与直接跳转到同一帧的画面是否一致。
+
+离线成片按 60 fps 输出，帧内取五个真实的三维姿态，切镜时把采样范围限制在本镜头。设置 `SHUTTER=0` 可以导出单次采样的调试片。
+
+复查前，将要对照的上版 `把明年唱给你.html` 和三份同名 MP4 留在本机 `.renders/encore/perf/before/`。上版与新版须有相同的镜头时码。当前的互动入口和三份成片放在项目根目录。运行以下命令，生成三组动作和码率报告、八段离线竖屏对照以及实播日志。
+
+```sh
+base=.renders/encore/perf
+SOURCE="$base/before" REPORT="$base/before" npm run test:live:poses
+python3 scripts/live/steadiness.py "$base/before"
+npm run test:live:poses
+python3 scripts/live/steadiness.py "$base/after" --movies . --compare "$base/before"
+npm run review:motion
+npm run test:motion:review
+npm run test:live:screen
+```
+
+动作报告统计画面内脸部中心的位移变化，切镜处跳过。连续两次位移的向量差超过 2 像素时标记，便于逐帧回看。丢帧与等待事件由浏览器独立记录。安装 OpenCV 后还可运行 `python3 -B scripts/live/pixels.py`，直接跟踪每版 MP4 中旧版变化最大的六处脸部细节。
+
 ## 素材与致谢
+
+- 《把明年唱给你》用本机录音，前面加 3.6 秒按键声。导播台里的选择框按 [Google 公布的模型名](https://aistudio.google.com/docs/models)编排，选中 [Gemini Neon](https://aistudio.google.com/docs/models/gemini-4-neon) 的画面是离线演出的剧情道具。
 
 - 《稳稳地接住你》参考八八猫的[原视频](https://v.douyin.com/d4fdvE0CqIA/)，角色、布景和镜头使用 Three.js 重绘，本机版使用下载视频的原声。把原始 `babamiao_catch_you.m4a` 放在 `.sound/spring-original.m4a` 后构建即可启用原声与逐字字幕。缺少这份录音时使用项目自制的 `assets/spring.mp3` 器乐配乐。片中的 GPT 菜单是剧情道具，不调用外部模型服务。
 - 《荒诞乐园》使用 ZT 的同名歌曲。短版与完整版分别编排镜头和歌词，相关录音及歌词的权利归各自权利人所有。公开分发前请确认素材授权。

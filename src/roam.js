@@ -1,6 +1,7 @@
 import { T, PI, sin, cos, abs, max, min, clip, mix } from './world.js';
 import { buildSet, movieFor, films } from './film.js';
 import { City, EYE } from './collision.js';
+import { concertClock } from './live/clock.js';
 import { MAIN, sites, prepareVisit, durationAt } from './visit.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,7 +80,8 @@ export class Tour {
     const night = this.movie === films.midnight;
     const timed = !!this.site.scene;
     if (timed && resume)
-      this.site.pose = clip(resume.time - this.offset - this.site.scene.start, 0, durationAt(id) - 0.0001);
+      this.site.pose = clip((films[this.story].setTime?.(resume.time) ?? resume.time) - this.offset - this.site.scene.start, 0, durationAt(id) - 0.0001);
+    $('live-angle').hidden = !this.site.angles;
     $('watch-full').hidden = !night;
     $('watch-here').hidden = !resume && (!timed || id === this.movie.home);
     $('watch-here').textContent = resume ? '接着看' : '从本场看';
@@ -87,12 +89,14 @@ export class Tour {
     $('roam').hidden = false;
     $('roam').classList.toggle('dream', night);
     $('roam').classList.toggle('song', timed);
+    $('roam').dataset.parkId = this.movie.world;
     $('roam').classList.remove('clean', 'traveled');
     $('stage').classList.remove('sleeping');
     document.body.classList.add('exploring');
     this.canvas.setAttribute('aria-label', this.site.title + '，拖动环视，WASD 移动');
     $('stage').setAttribute('aria-label', this.movie.title + ' · 场景漫游');
     if (!night && (!timed || this.movieTrack !== $(films[this.story].track))) this.movieTrack = null;
+    if (this.story === 'encore') this.movieTrack = $('encoreTrack');
     document.title = this.site.title + ' · ' + this.movie.title;
     $('place-name').textContent = this.site.title;
     const first = this.movie === films.spring ? films.midnight : films.spring;
@@ -126,6 +130,9 @@ export class Tour {
     this.city = new City(this.w, this.site);
     this.home();
     this.setMusic(this.music);
+    if (this.site.angles && this.track.hasAttribute('src') && !(resume && this.music)) {
+      this.track.currentTime = resume?.time ?? films[this.story].startFor?.(id) ?? this.site.scene.start;
+    }
     this.resetTimer();
     if (spot) this.perform(spot);
     this.paint();
@@ -207,6 +214,15 @@ export class Tour {
       eye = c.position.toArray();
       look = c.getWorldDirection(new V()).multiplyScalar(14).add(c.position).toArray();
     }
+    if (s.angles) {
+      this.floorY = this.w.concertLift;
+      this.angle = 0;
+      s.fov = Math.max(37, this.w.camera.fov + 2);
+      this.focal();
+      const local = ([x,y,z]) => [x, y - this.floorY, z];
+      this.initialCamera = { label: '导播机位', eye: local(eye), look: local(look), fov: s.fov };
+      this.showNextAngle();
+    }
     const feet = s.type === 'walk' && this.city.safeSpot(...eye);
     this.setLook(feet || eye, look);
     this.fly = !feet;
@@ -216,6 +232,28 @@ export class Tour {
     this.touchTravel = false;
     this.targetMarker(null);
     this.modes();
+  }
+  showNextAngle() {
+    const next = this.site.angles[this.angle] ?? this.initialCamera;
+    $('live-angle').title = '换机位 · ' + next.label + '（X）';
+    $('live-angle').setAttribute('aria-label', $('live-angle').title);
+  }
+  changeAngle() {
+    if (!this.site.angles) return;
+    this.angle = (this.angle + 1) % (this.site.angles.length + 1);
+    const view = this.site.angles[this.angle - 1] ?? this.initialCamera;
+    const raised = ([x,y,z]) => [x, y + this.w.concertLift, z];
+    this.cancel();
+    this.setLook(raised(view.eye), raised(view.look));
+    this.zoom = 1;
+    this.site.fov = view.fov;
+    this.fly = true;
+    this.grounded = false;
+    this.stepOffset = 0;
+    this.focal();
+    this.modes();
+    this.showNextAngle();
+    this.note(view.label);
   }
   modes() {
     $('walk').setAttribute('aria-pressed', String(!this.fly && !this.attached));
@@ -234,6 +272,15 @@ export class Tour {
     }
     if (this.fly === fly) return;
     if (!fly) {
+      if (this.site.angles) {
+        if (this.performanceStart != null && this.elapsed - this.performanceStart < durationAt(this.site.id) &&
+          ['wind','air','wings'].includes(this.site.scene.id)) {
+          this.note('升降台移动中，停稳后可步行');
+          return;
+        }
+        this.city = new City(this.w, this.site);
+        this.site.land = [0.556, this.w.concertLift + 1.903, this.site.id === 400 ? 3.79 : 2.377];
+      }
       let landing = this.city.safeSpot(this.position.x, this.position.y - 0.41, this.position.z, 3.81);
       if (!landing && (this.site.land || this.site.type === 'walk'))
         landing = this.city.safeSpot(...(this.site.land || this.site.eye), 4);
@@ -271,7 +318,7 @@ export class Tour {
     if (this.attached) return;
     const p = this.position,
       v = this.vel;
-    const speed = (this.fly ? 7.81 : 4.08) * (boost ? 2.11 : 1);
+    const speed = (this.fly ? 7.81 : 4.08) * (boost ? 2.11 : 1) * (this.fly ? this.site.speed || 1 : 1);
     let x = side * cos(this.yaw) - front * sin(this.yaw),
       z = -front * cos(this.yaw) - side * sin(this.yaw);
     if (side || front) this.goal = null;
@@ -428,6 +475,10 @@ export class Tour {
     if (Object.hasOwn(rideStops, action)) this.ride(action);
     else if (action === 'replay') {
       if (!repeatShow.has(this.site.id) && !this.site.scene) return;
+      if (this.site.angles) {
+        if (this.music) this.track.currentTime = films[this.story].startFor?.(this.site.id) ?? this.site.scene.start;
+        if (['wind','air','wings'].includes(this.site.scene.id)) this.setFly(true);
+      }
       this.performanceStart = this.elapsed;
       this.traveled();
     } else if (action === 'nightCatch') {
@@ -497,7 +548,7 @@ export class Tour {
       (repeatShow.has(id) || this.site.scene) &&
       (this.performanceStart === undefined || this.elapsed - this.performanceStart >= durationAt(id))
     ) {
-      cue = { title: repeatShow.get(id) ?? '重演这一场', action: 'replay' };
+      cue = { title: repeatShow.get(id) ?? this.site.action ?? '重演这一场', action: 'replay' };
     }
     return cue;
   }
@@ -505,7 +556,7 @@ export class Tour {
     this.weather = (this.weather + 1) % 4;
     this.note(['场景原色', '日光', '晚霞', '星夜'][this.weather]);
   }
-  paint() {
+  paint(delta = 0) {
     const w = this.w,
       c = this.camera,
       t = this.pose(),
@@ -520,7 +571,29 @@ export class Tour {
         ? this.site.scene.start + t + max(0, this.elapsed - this.performanceStart - length)
         : g;
     w.performing = this.performanceStart != null && this.elapsed - this.performanceStart < length;
-    w.frame(t, length, clock);
+    let picture = t;
+    if (this.site.angles) {
+      const song = films[this.story];
+      const syncConcert = (w.syncConcert ??= concertClock());
+      const at = syncConcert(
+        this.music && !this.track.paused ? this.track.currentTime : undefined,
+        this.track?.seeking ? 0 : delta
+      );
+      // A highlight can reuse a camera from a different chorus. Only
+      // transfer its beat offset while we are in the matching set.
+      const cue = at == null ? null : song.stageCue?.(at);
+      w.concertTime = at == null ? undefined : song.originalTime?.(at) ?? at;
+      w.venueTime = cue?.time ?? at;
+      const local = w.venueTime == null ? -1 : w.venueTime - this.site.scene.start;
+      w.followingSong = local >= 0 && local < length;
+      w.beatOffset = w.followingSong ? (cue?.beatOffset ?? 0) : 0;
+      if (w.followingSong) picture = local;
+    }
+    w.frame(picture, length, clock);
+    if (this.site.angles && this.fly) {
+      this.position.y += w.concertLift - this.floorY;
+      this.floorY = w.concertLift;
+    }
     // Update character collision boxes while a trick or a ride is moving.
     if (w.cast.length && (this.movie !== films.spring || this.elapsed - this.hit < 2.74)) this.city.cast(w);
     if (this.weather) {
@@ -592,7 +665,7 @@ export class Tour {
     this.elapsed += dt;
     const n = Math.ceil(dt * 90);
     for (let i = 0; i < n; i++) this.move(dt / n);
-    this.paint();
+    this.paint(delta);
     if (delta < 0.315) {
       this.cost += delta;
       this.frames++;
@@ -653,7 +726,7 @@ export class Tour {
     $('roam-sound').setAttribute('aria-label', on ? '关闭音乐' : '开启音乐');
     $('roam-sound').title =
       (on ? '关闭' : '播放') +
-      (this.movie === films.midnight ? ' ZT《荒诞乐园》' : this.site.scene ? '《太阳当空照》' : '音乐') +
+      (this.movie === films.midnight ? ' ZT《荒诞乐园》' : this.movie === films.concert ? '《' + this.movie.title + '》' : this.site.scene ? '《太阳当空照》' : '音乐') +
       '（B）';
     $('sound-slash').style.display = on ? 'none' : '';
   }
@@ -682,8 +755,10 @@ export class Tour {
       .forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.park === park)));
     actions.classList.toggle('midnight', dark);
     const school = movie === films.school;
-    actions.classList.toggle('song', school);
-    const options = school
+    actions.classList.toggle('song', school || movie === films.concert);
+    const options = movie === films.concert
+      ? [['看全场', () => this.watch('live')], ['精华 60 秒', () => this.watch('encore')], ['霓虹巡游', 421], ['吉他独奏', 429], ['跨年烟花', 445]]
+      : school
       ? this.schoolActions()
       : dark
         ? [
@@ -784,7 +859,8 @@ export class Tour {
   events() {
     const c = this.canvas;
     const active = () => this.active && !this.modal;
-    $('watch').onclick = () => this.watch(this.story);
+    $('live-angle').onclick = () => this.changeAngle();
+    $('watch').onclick = () => this.watch(this.story === 'encore' ? 'live' : this.story);
     $('watch-full').onclick = () => this.watch('full');
     $('watch-here').onclick = () => this.watchHere();
     for (const key of ['switch-park', 'switch-song'])
@@ -841,6 +917,7 @@ export class Tour {
       if (e.repeat) return;
       const fn = {
         KeyV: () => this.watchHere(true),
+        KeyX: () => this.changeAngle(),
         KeyF: () => this.setFly(!this.fly),
         KeyR: () => this.perform('home'),
         KeyM: () => this.openPanel('atlas'),

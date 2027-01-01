@@ -1,0 +1,16 @@
+<section id="changes">
+ <div class="graph">
+  <div>
+   <h2>换字时，头还在往哪儿走？</h2>
+   <p id="measure"></p>
+   <p>图中每一点是相邻两帧之间，脸部中心沿竖直方向移动的距离。向下为正，向上为负。</p>
+   <button id="jumpSail">四分之一速看这一句 ↑</button>
+  </div>
+  <svg id="line" viewBox="0 0 520 222" role="img" aria-label="竖屏精华 35.58 到 35.98 秒头部每帧上下位移对比"></svg>
+ </div>
+ <table aria-label="三版成片调整前后对比">
+  <thead><tr><th>成片</th><th>头部急变帧</th><th>头部变化量 P99</th><th>峰值码率</th></tr></thead>
+  <tbody id="numbers"></tbody>
+ </table>
+ <p class="footnote">每项从上版读到<span class="hint">新版</span>。在 720p、60 帧下逐帧计算三维角色投影，排除切镜和脸部中心在画面外的时刻。相邻两次位移的向量差超过 2 像素记一帧，供定位动作突变，和播放丢帧分开统计。P99 表示 99% 的样本不超过这个值。视频峰值码率按连续 0.1 秒统计，单位为 Mbps。</p>
+</section>

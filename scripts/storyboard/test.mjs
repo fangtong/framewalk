@@ -12,6 +12,7 @@ import { renderBoard, timeline } from './render.mjs';
 
 const expected = { spring: [31, springVocals ? 237 : 0], zt: [37, 89], full: [98, 165], sun: [70, 384] };
 const published = availableEditions();
+if (published.includes('live')) expected.live = [100, 348];
 for (const id of Object.keys(expected)) assert(published.includes(id), '缺少听审页 ' + id);
 const scratch = '.renders/storyboard';
 mkdirSync(scratch, { recursive: true });
@@ -358,7 +359,7 @@ async function check(id) {
   assert(await page.locator('#audio').evaluate((a) => a.paused));
   assert.equal(await page.isVisible('#warning'), false);
 
-  const example = { spring: 18, zt: 15, full: 49, sun: 25 }[id];
+  const example = { spring: 18, zt: 15, full: 49, sun: 25, live: 88 }[id] ?? Math.ceil(shots.length / 2);
   await page
     .locator('#list button')
     .nth(example - 1)

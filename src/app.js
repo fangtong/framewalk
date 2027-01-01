@@ -1,4 +1,6 @@
 import { capture } from './capture.js';
+import { concertClock } from './live/clock.js';
+import { prepareStage } from './live/preload.js';
 import { Film, films, movieFor } from './film.js';
 import { Engine } from './world.js';
 import { Tour } from './roam.js';
@@ -38,14 +40,15 @@ if (params.has('capture')) {
     const entry = movieFor(home) ?? films.spring;
     const film = params.get('film');
     const requested = Object.hasOwn(films, film) ? film : document.body.dataset.story || entry.world;
-    const key = films[requested].film || requested;
+    const direct = !film && params.has('place') && requested === 'encore';
+    const key = direct ? 'live' : films[requested].film || requested;
     const selected = films[key];
     const place = params.get('place');
     const named = selected.places?.findIndex((p) => p.id === place) ?? -1;
     const where = named >= 0 ? (selected.destinations || selected.ids)[named] : Number(place || home);
     const at = Number(params.get('t'));
     const timed = params.has('t') && Number.isFinite(at);
-    if (film || timed) watch(key, timed ? Math.max(0, Math.min(selected.duration, at)) : 0, { paused: timed });
+    if (film || timed || key === 'encore') watch(key, timed ? Math.max(0, Math.min(selected.duration, at)) : 0, { paused: timed });
     else {
       const target = sites.has(where) ? where : home;
       const edition =
@@ -63,19 +66,22 @@ if (params.has('capture')) {
 function player(engine, story, initialTime, explore, options = {}) {
   const movie = films[story],
     { duration, chapters } = movie;
+  const concert = movie === films.live || movie === films.encore;
+  const syncConcert = concert ? concertClock() : null;
   const stage = $('stage'),
     track = $(movie.track || 'track'),
     seek = $('seek'),
     picker = $('file');
   const width = () =>
-    Math.min(story === 'full' ? 1280 : 1920, Math.max(640, stage.clientWidth * window.devicePixelRatio));
+    Math.min(movie === films.encore && tall.matches ? 1008 : story === 'full' ? 1280 : 1920,
+      Math.max(640, stage.clientWidth * window.devicePixelRatio));
   document.title = movie.title + ' · 动画';
   document.body.classList.remove('exploring');
   document.body.classList.add('film-mode');
   const tall = matchMedia('(max-aspect-ratio:4/5) and (min-height:540px)');
   const night = movie === films.zt || movie === films.full;
   $('phone-name').textContent = night ? '荒诞乐园' : movie.title;
-  $('phone-version').textContent = movie === films.sun
+  $('phone-version').textContent = movie === films.encore ? '跨年演唱会 · 60 秒精华' : movie === films.live ? '跨年演唱会 · 2′52″' : movie === films.sun
     ? '再听一遍 · 2′42″'
     : story === 'spring'
       ? '体素动画 · 1′31″'
@@ -102,6 +108,7 @@ function player(engine, story, initialTime, explore, options = {}) {
   const listen = (el, type, fn) => el.addEventListener(type, fn, { signal: controller.signal });
   engine.resize(width(), innerWidth < 700 ? 0 : 1);
   const film = new Film(canvas, width(), 1, engine, movie);
+  if (movie === films.encore && tall.matches) film.turnPortrait();
   const original = track.getAttribute('src');
   function restoreTrack() {
     if (original) track.src = original;
@@ -215,7 +222,7 @@ function player(engine, story, initialTime, explore, options = {}) {
       if (el.cueTime != null) jump(el.cueTime + 0.003);
     };
   function draw() {
-    film.externalCaptions = tall.matches;
+    film.externalCaptions = tall.matches && !film.portrait;
     film.captionOffset = 0;
     if (movie.lyrics && !tall.matches) {
       const h = stage.clientHeight;
@@ -235,12 +242,13 @@ function player(engine, story, initialTime, explore, options = {}) {
       section = newSection;
       $('sequence').textContent = chapters[section][1];
     }
-    if (tall.matches) phoneLines();
+    if (tall.matches && !film.portrait) phoneLines();
     const total = stamp(Math.round(duration));
     const value = (time >= duration - 0.001 ? total : stamp(time)) + ' / ' + total;
     if ($('readout').textContent !== value) $('readout').textContent = value;
   }
   function startMusic() {
+    syncConcert?.reset();
     if (!track.hasAttribute('src') || time >= track.duration) return;
     if (Math.abs(track.currentTime - time) > 0.053) track.currentTime = time;
     const gen = ++token;
@@ -259,9 +267,9 @@ function player(engine, story, initialTime, explore, options = {}) {
     let dt = Math.max(0, (now - lastTick) / 1000);
     lastTick = now;
     if (!dragging) {
-      if (!track.paused && !track.seeking && track.readyState >= 2 && track.currentTime > 0)
-        time = track.currentTime;
-      else time += dt;
+      if (!track.paused && !track.seeking && track.readyState >= 2 && track.currentTime > 0) {
+        time = concert ? syncConcert(track.currentTime, dt) : track.currentTime;
+      } else if (!concert || !track.hasAttribute('src') || track.paused) time += dt;
       if (time >= duration - 0.001 || (track.ended && !localURL && time > duration - 0.25)) {
         if (loop) {
           time = 0;
@@ -282,7 +290,10 @@ function player(engine, story, initialTime, explore, options = {}) {
         loading = true;
         (window.requestIdleCallback || window.setTimeout)(() => {
           loading = false;
-          if (section === current && playing) film.scene(current + 1);
+          if (section === current && playing && !film.cache.has(film.cacheKey(current + 1))) {
+            const nextStage = film.scene(current + 1);
+            if (concert) prepareStage(film, current + 1, nextStage);
+          }
         });
       }
       if (dt > 0 && dt < 0.36) {
@@ -291,7 +302,7 @@ function player(engine, story, initialTime, explore, options = {}) {
       }
       if (seconds > 2.4) {
         const fps = frames / seconds;
-        if (fps < 32 && film.engine.width > 800) film.engine.resize(film.engine.width * 0.78, fps < 22 ? 0 : 1);
+        if (fps < 32 && film.engine.width > 800) film.engine.resize(film.engine.width * 0.78, fps < 22 ? 0 : 1, film.portrait ? 9 / 16 : 16 / 9);
         frames = 0;
         seconds = 0;
       }
@@ -321,7 +332,11 @@ function player(engine, story, initialTime, explore, options = {}) {
     wake();
   }
   function jump(t) {
+    syncConcert?.reset();
     time = Math.min(duration, Math.max(0, t));
+    // A seek can skip past the preloaded stage. Finish building its first
+    // pose before starting the song at the new cue, even on a slow GPU.
+    if (concert) draw();
     lastTick = performance.now();
     if (!dragging) {
       if (Number.isFinite(track.duration) && time >= track.duration) track.pause();
@@ -330,7 +345,7 @@ function player(engine, story, initialTime, explore, options = {}) {
         if (playing && track.paused) startMusic();
       }
     }
-    draw();
+    if (!concert) draw();
     wake();
   }
   function sound() {
@@ -513,7 +528,8 @@ function player(engine, story, initialTime, explore, options = {}) {
     } else if (!document.hidden && autoPause) play();
   });
   listen(window, 'resize', () => {
-    film.engine.resize(width());
+    if (movie === films.encore) film.turnPortrait(tall.matches, width());
+    else film.engine.resize(width());
     draw();
   });
   listen(canvas, 'webglcontextlost', (e) => {

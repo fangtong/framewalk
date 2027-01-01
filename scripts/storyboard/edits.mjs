@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { springAudio, springVocals } from '../spring-audio.mjs';
 import { films } from '../../src/film.js';
+import { liveNotes } from '../live/notes.mjs';
 import { spring, short, full } from './notes.mjs';
 
 // The campus film already stores its camera and blocking notes at the cut.
@@ -40,6 +41,7 @@ export const editions = {
   zt: { title: '荒诞乐园', edition: '短版', stem: '荒诞乐园-短版', notes: short, cover: 10 },
   full: { title: '荒诞乐园', edition: '完整版', stem: '荒诞乐园-完整版', notes: full, cover: 48 },
   sun: { title: sun.title, edition: '再听一遍', stem: sun.title, notes: schoolNotes, cover: 1 },
+  live: { title: films.live.title, edition: '跨年演唱会', stem: films.live.title, notes: liveNotes, cover: 5 },
 };
 
 // Only this adapter knows about the original films and their two different lyric formats.
@@ -79,7 +81,7 @@ export function edit(id) {
   }
   return {
     stem,
-    audio: id === 'sun' ? '.sound/sun.m4a' : id === 'spring' ? springAudio : 'assets/' + movie.sound,
+    audio: id === 'live' ? '.sound/live-stage.m4a' : id === 'sun' ? '.sound/sun.m4a' : id === 'spring' ? springAudio : 'assets/' + movie.sound,
     video: movie.title.replace(' · ', '-') + '-轻量版.mp4',
     board: { title, edition, fps, duration: movie.duration, shots, chapters, lines },
   };

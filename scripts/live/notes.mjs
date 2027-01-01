@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { markers, shots } from '../../src/live/story.js';
+import { lyrics } from '../../src/live/score.js';
+
+const lenses = {
+  console: '导播台轻推',
+  prompt: '屏幕横移',
+  enter: '俯冲特写',
+  switch: '星标接切',
+  check: '半身环绕',
+  lift: '低位摇起',
+  reveal: '越肩拉远',
+  guitar: '侧推近景',
+  crane: '摇臂抬升',
+  pair: '双人中景',
+  side: '侧面绕拍',
+  sail: '沿索下降',
+  sea: '海上拉远',
+  bass: '低机位侧移',
+  laugh: '正面全景',
+  keys: '琴键俯拍',
+  keyboard: '高位横移',
+  low: '台口仰拍',
+  air: '空中远景',
+  podium: '全景下摇',
+  drums: '鼓手俯拍',
+  dawn: '天台横移',
+  close: '人像特写',
+  cart: '街边平移',
+  soft: '半身轻推',
+  balcony: '阳台中景',
+  window: '楼外拉远',
+  train: '站台侧移',
+  snare: '鼓面俯拍',
+  under: '低位横摇',
+  rain: '隔雨推近',
+  whisper: '面部特写',
+  studio: '直播间中景',
+  dial: '仪表横移',
+  back: '肩后反打',
+  face: '平视近景',
+  lone: '舞台拉远',
+  ice: '贴冰前移',
+  year: '低位仰拍',
+  rise: '缓降推近',
+  near: '近景迎拍',
+  flower: '沿弧线升起',
+  petals: '垂直俯拍',
+  wheel: '高位下压',
+  hook: '前排近景',
+  street: '花车跟拍',
+  drive: '侧前跟拍',
+  rush: '倾斜拉远',
+  surf: '广角弧移',
+  pick: '扫弦特写',
+  arcade: '俯冲平移',
+  hit: '追球横移',
+  flip: '从琴手拉开',
+  seven: '翻牌正景',
+  skyline: '由下向上摇',
+  spire: '高空绕拍',
+  pass: '双人移焦',
+  fill: '鼓架顶拍',
+  pedal: '贴地特写',
+  solo: '中近景摇移',
+  fret: '指板特写',
+  rails: '沿琴弦飞行',
+  guitarLow: '低机位摇起',
+  orbit: '绕轨下降',
+  burst: '仰拍拉开',
+  hold: '向上摇远',
+  moon: '月下横移',
+  silk: '高位平移',
+  sweet: '正面轻推',
+  sprinkle: '仰拍拉远',
+  arena: '看台俯冲',
+  wing: '台口仰角',
+  high: '升降台绕拍',
+  catwalk: '迎面倒退',
+  heart: '垂直升起',
+  fans: '台上反打',
+  crowd: '观众肩扛位',
+  take: '第一排主观',
+  listen: '侧面近景',
+  wide: '乐队全景',
+  count: '仰拍推近',
+  newyear: '记分牌全景',
+  jump: '低位拉开',
+  fire: '越看台远去',
+  lastChord: '台口横扫',
+  bow: '正面拉远',
+  night: '静场慢退',
+};
+const cues = {
+  console: '勾选 Gemini Neon',
+  prompt: '输入开场句',
+  enter: '按下回车',
+  switch: '开麦前一拍',
+  sail: '顺风出海',
+  sea: '乐队间奏',
+  crowd: '灯棒接拍',
+  fire: '看台烟花',
+  drums: '鼓点过门',
+  lone: '留出一口气',
+  fill: '鼓棒交错',
+  pedal: '踏板亮灯',
+  pick: '拨片扫弦',
+  solo: '吉他长音',
+  fret: '滑到高把位',
+  rails: '六弦齐亮',
+  guitarLow: '向上推弦',
+  orbit: '长音回旋',
+  burst: '尾音冲高',
+  hold: '停住拨片',
+  pair: '吉他短句',
+  lastChord: '乐队齐奏',
+  bow: '向观众致意',
+  night: '尾音消散',
+};
+export function mark(shot) {
+  const line = lyrics.find((l) => l.at <= shot.hit && shot.hit < l.end);
+  const at = line
+    ? Math.max(
+        0,
+        line.strikes.findLastIndex((t) => t <= shot.hit + 1 / 120)
+      )
+    : -1;
+  const accent = line ? '唱到「' + line.parts[at] + '」' : (cues[shot.lens] ?? '换气');
+  const lens = lenses[shot.lens];
+  assert(lens, '缺少机位 ' + shot.id);
+  return { lens, accent };
+}
+export const liveNotes = markers.map(([, name], i) => [
+  name,
+  shots
+    .filter((s) => s.chapter === i)
+    .map((s) => {
+      const { lens, accent } = mark(s);
+      return [s.place, Math.round(s.hit * 60) - s.frame, lens, accent, s.action];
+    }),
+]);

@@ -347,7 +347,7 @@ export class Engine {
     this.r.setSize(w, h, false);
     this.P.pixel.value.set(1 / w, 1 / h);
   }
-  draw(world, clock, letters) {
+  draw(world, clock, letters, output = null) {
     const { r, U, P, B, light, sky } = this,
       { scene, camera: c, palette: p, span, fx } = world;
     r.info.reset();
@@ -436,7 +436,7 @@ export class Engine {
       P.ao.value = 0;
       P.focus.value = 0;
     }
-    r.setRenderTarget(null);
+    r.setRenderTarget(output);
     r.render(this.quad, this.ortho);
   }
 }

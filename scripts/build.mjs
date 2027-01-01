@@ -1,5 +1,6 @@
 import { buildSound } from './school-audio.mjs';
 import { existsSync } from 'node:fs';
+import { edition, encoreAudio, recording } from './live/audio.mjs';
 import { films, movieFor } from '../src/film.js';
 import { music } from './school/recording.mjs';
 import { build } from 'esbuild';
@@ -34,11 +35,15 @@ const script =
 const sunSong = process.env.SILENT_SUN !== '1' && existsSync(music)
   ? 'src="' + (await data(buildSound(), 'audio/mp4')) + '"'
   : '';
+const concertSong = existsSync(recording) && process.env.SILENT_LIVE !== '1' ? 'src="' + (await data(edition(), 'audio/mp4')) + '"' : '';
+const shortSong = concertSong ? 'src="' + (await data(encoreAudio(), 'audio/mp4')) + '"' : '';
 const player = (await readFile('src/shell.html', 'utf8'))
   .replace('/*SOUND*/', await data(springAudio, springMime))
   .replace('/*NIGHT_SOUND*/', await data('assets/zt-full.m4a', 'audio/mp4'))
   .replace('/*ZT_SOUND*/', await data('assets/zt-stage.m4a', 'audio/mp4'))
   .replace('/*SUN_SOUND*/', () => sunSong)
+  .replace('/*LIVE_SOUND*/', () => concertSong)
+  .replace('/*ENCORE_SOUND*/', () => shortSong)
   .replace('/*TOUR_STYLE*/', await readFile('src/roam.css', 'utf8'))
   .replace('<!--TOUR-->', await readFile('src/roam.html', 'utf8'))
   .replace('/*APP*/', () => script);
@@ -49,7 +54,10 @@ const entries = [
   [films.spring, 'index', '稳稳地接住你'],
   [films.midnight, '荒诞乐园', '荒诞乐园'],
   [films.sun, '太阳当空照', '太阳当空照-轻量版'],
-].filter(([movie]) => !process.env.ONLY_FILM || movie.world === process.env.ONLY_FILM);
+  [films.live, films.live.title, films.live.title + '-轻量版'],
+  [films.encore, films.live.title + '-精华版', films.live.title + '-精华版'],
+].filter(([movie]) => !process.env.ONLY_FILM || movie.world === process.env.ONLY_FILM ||
+  (process.env.ONLY_FILM === 'live' && movie === films.encore));
 for (const [movie, entry, download] of entries) {
   const html = player
     .replace('data-home="17"', 'data-home="' + movie.home + '" data-story="' + movie.world + '"')
@@ -62,5 +70,6 @@ console.log(
   entries.length,
   '个入口 ·',
   Object.keys(thumbs).length,
-  '张场景卡 · 太阳当空照' + (sunSong ? '已装入' : '静音预览')
+  '张场景卡 · 太阳当空照' + (sunSong ? '已装入' : '静音预览') +
+    ' · ' + films.live.title + (concertSong ? '已装入' : '静音预览')
 );

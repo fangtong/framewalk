@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}} · 演唱会图文剧本</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#top"><i></i>方块乐队 <span> / </span> 2027</a>
+  <nav aria-label="相关作品"><a href="分镜听审/{{TITLE}}-分镜.html">分镜听审</a><a href="{{TITLE}}-轻量版.mp4">看成片</a><a class="visit" href="{{TITLE}}.html">进入现场　↗</a></nav>
+</header>
+<main>
+  <div class="hero">
+    <img class="cover" src="{{ART}}" alt="方块乐队 2027 跨年演唱会《{{TITLE}}》">
+    <div class="blurb"><span class="kicker">演唱会图文剧本　／　九幕</span><h1>把明年<br>唱给<span>你</span><em>✦</em></h1>
+    <p>{{INTRO}}</p>
+    <a class="begin" href="#act0">翻开剧本　↓</a></div>
+  </div>
+  <section class="cast" aria-label="乐队成员">{{CAST}}</section>
+  <nav class="contents" aria-label="选幕">{{MENU}}</nav>
+  {{ACTS}}
+  <footer>
+    <i></i><h2>明年见</h2>
+    <p>3.6 秒开场引子　·　原曲完整保留　·　48 个场景　·　100 个镜头</p>
+    <p>按下「听这一幕」可以边听边读。选择场景名查看剧照，点「走入舞台」就能自己换个角度。</p>
+    <p><a href="docs/{{TITLE}}-分镜.md">逐镜表</a>　　 <a href="#top">回到开场　↑</a></p>
+  </footer>
+</main>
+<aside class="deck" aria-label="演出原声">
+  <div class="bar">
+    <button id="toggle" aria-label="播放原声">▶</button>
+    <button id="locate" title="跳到正在演出的场景"><small>正在演出</small><b>开场控制台</b></button>
+    <div class="timing"><input type="range" id="seek" min="0" max="171.689" step=".01" value="0" aria-label="原声进度"><span id="clock">0:00 / 2:52</span></div>
+    <button id="follow" aria-pressed="false" title="按演出进度自动翻到下一幕">跟读</button>
+  </div>
+</aside>
+<audio id="song" preload="metadata" src="{{AUDIO}}"></audio>
+<script id="views" type="application/json">{{VIEWS}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

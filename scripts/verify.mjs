@@ -1,12 +1,17 @@
 import { openFilm } from './browser.mjs';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
 import { films } from '../src/film.js';
-const selected=process.argv.slice(2);
-for (const story of selected.length?selected:['spring', 'zt', 'full','sun']) {
+const selected = process.argv.slice(2);
+for (const story of selected.length ? selected : ['spring', 'zt', 'full', 'sun', 'live', 'encore']) {
   process.env.STORY = story;
-  const { page, browser, errors } = await openFilm(864, 1);
+  const source = story === 'live' || story === 'encore'
+    ? pathToFileURL((process.env.PREVIEW === '1' ? '.renders/' : '') + films.live.title + '.html')
+    : null;
+  const { page, browser, errors } = await openFilm(864, 1, false, source);
   try {
+    if (story === 'encore' && process.env.PORTRAIT === '1') await page.evaluate(() => window.film.turnPortrait());
     const info = await page.evaluate(() => {
       const {
         film,
@@ -48,7 +53,7 @@ for (const story of selected.length?selected:['spring', 'zt', 'full','sun']) {
       // the vocal attacks, including seeks with captions switched off.
       const lyricChecks = [];
       if (film.marquee) {
-        for (const t of [1.32, 2.9, ...film.movie.lyrics.flatMap((l) => l.strikes)]) {
+        for (const t of [1.32, Math.min(2.9, film.movie.pickup-.065), ...film.movie.lyrics.flatMap((l) => l.strikes)]) {
           const a = sample(t);
           film.showLyrics = false;
           const plate = sample(t);
@@ -67,7 +72,15 @@ for (const story of selected.length?selected:['spring', 'zt', 'full','sun']) {
     const movie = films[story];
     assert.equal(info.shots.length, movie.ids.length);
     assert.equal(info.seconds, movie.duration);
-    assert.ok(new Set(movie.ids).size >= 31);
+    if (story === 'encore') {
+      assert.equal(new Set(movie.ids).size, 27);
+      assert.equal(movie.shots.length, 42);
+      assert.equal(movie.lyrics.length, 17);
+      assert.equal(movie.chapters[3][0], movie.pickup);
+      assert.equal(movie.markers.length, 8);
+      assert.equal(movie.duration,60);
+      assert.equal(movie.shots.reduce((n,s)=>n+s.frames,0),3600);
+    } else assert.ok(new Set(movie.ids).size >= 31);
     if (story === 'zt') {
       assert.equal(new Set(movie.ids).size, movie.ids.length);
       assert.deepEqual(
@@ -83,8 +96,16 @@ for (const story of selected.length?selected:['spring', 'zt', 'full','sun']) {
       assert.equal(movie.lyrics.length,60);
       assert.equal(movie.markers.length,9);
     }
-    if(story==='zt'||story==='sun'){
-      assert.equal(movie.lyrics[0].at, movie.pickup);
+    if (story === 'live') {
+      assert.equal(movie.chapters[3][0], movie.pickup);
+      assert.equal(movie.shots.length, 100);
+      assert.equal(movie.destinations.length, 48);
+      assert.equal(movie.lyrics.length, 53);
+      assert.equal(movie.markers.length, 9);
+      assert(movie.lyrics[0].at > movie.pickup);
+    }
+    if (story === 'zt' || story === 'sun' || story === 'live' || story === 'encore') {
+      if (story !== 'live' && story !== 'encore') assert.equal(movie.lyrics[0].at, movie.pickup);
       const count = movie.lyrics.reduce((n, l) => n + l.text.length, 0);
       assert.equal(info.lyricChecks.length, count + 2);
       for (const { t, change, replay } of info.lyricChecks) {

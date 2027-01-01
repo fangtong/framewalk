@@ -6,7 +6,7 @@ import { pickupSamples } from '../src/score.js';
 
 import { springAudio, springVocals } from './spring-audio.mjs';
 const list = process.argv.slice(2);
-const published = [films.spring, films.zt, films.full];
+const published = [films.spring, films.zt, films.full, films.live];
 const files = list.length
   ? list
   : [
@@ -40,9 +40,10 @@ for (const file of files) {
     vid = streams.filter((s) => s.codec_type === 'video'),
     sound = streams.filter((s) => s.codec_type === 'audio');
   const title = format.tags.title;
-  const film = published.find((f) => f.title === title);
+  const portrait = title === films.encore.title + '-竖屏精华版';
+  const film = portrait || title === films.encore.title + '-精华版' ? films.encore : published.find((f) => f.title === title);
   assert(film, 'Unexpected movie title ' + title);
-  const want = film.chapters.filter(
+  const want = film.markers ?? film.chapters.filter(
     (_, i) => film !== films.spring || [0, 1, 6, 8, 11, 14, 17, 18, 22, 24, 25, 26, 28, 29, 30].includes(i)
   );
   assert.equal(chapters.length, want.length);
@@ -55,9 +56,9 @@ for (const file of files) {
   assert.equal(sound.length, 1);
   const v = vid[0],
     a = sound[0];
-  const width = /(?:-lite|-compact|-轻量版)\.mp4$/.test(file) ? 1280 : 1920;
+  const width = film === films.encore ? (portrait ? 720 : 1280) : /(?:-lite|-compact|-轻量版)\.mp4$/.test(file) ? 1280 : 1920;
   assert.equal(v.width, width);
-  assert.equal(v.height, (width * 9) / 16);
+  assert.equal(v.height, portrait ? 1280 : (width * 9) / 16);
   assert.equal(v.codec_name, 'h264');
   assert.equal(a.codec_name, 'aac');
   assert.equal(a.channels, 2);
@@ -65,7 +66,7 @@ for (const file of files) {
   assert.equal(v.avg_frame_rate, '60/1');
   assert.equal(+v.nb_frames, Math.round(film.duration * 60));
   const original = film === films.spring && springVocals;
-  assert.equal(+a.sample_rate, film.sound || original ? 44100 : 48000);
+  assert.equal(+a.sample_rate, film.sound || original || film === films.live || film === films.encore ? 44100 : 48000);
   assert(Math.abs(+v.duration - film.duration) <= 0.5 / 60 + 0.00001);
   assert(Math.abs(+format.duration - film.duration) < 0.001);
   // The reference has 90.880 s of AAC under exactly 90.900 s of picture.
@@ -82,6 +83,14 @@ for (const file of files) {
   if (film === films.zt) {
     const body = stereoPCM(file).subarray(4 * pickupSamples);
     assert.ok(stereoPCM('assets/zt.m4a').equals(body), 'Changed short recording or inaccurate cue time');
+  }
+  if (film === films.live || film === films.encore) {
+    assert.equal(v.width, portrait ? 720 : 1280);
+    assert.equal(+a.start_time, 0);
+    assert.equal(+v.start_time, 0);
+    assert(+format.size < (film === films.live ? 100 : 45) * 1024 * 1024);
+    const { edition, encoreAudio } = await import('./live/audio.mjs');
+    assert.equal(audioHash(file), audioHash(film === films.live ? edition() : encoreAudio()), 'Concert audio packets changed');
   }
   if (film === films.full) assert.equal(v.width, 1280);
   execFileSync(

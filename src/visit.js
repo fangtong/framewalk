@@ -2,6 +2,7 @@
 // weather, actors and machinery keep a separate live clock.
 import { PI, TAU, sin, cos, pick, tint } from './world.js';
 import { movieFor, films } from './film.js';
+import { visitStage } from './live/tour.js';
 import { campusSites } from './campus-map.js';
 import { campusVisit } from './schoolyard.js';
 import { colors, label } from './type.js';
@@ -158,6 +159,7 @@ site(25, '代码星河', 1.63, FLY);
 site(21, '凌晨三点', 0.97, WALK, [-0.47, 1.68, 9.37], [0.4, 4.09, 0.1]);
 site(30, '完成了', 3.45, WALK, [0, 1.68, 9.26], [0, 4.57, 0]);
 campusSites(films.school, site);
+for (const scene of films.concert.places) sites.set(scene.place, visitStage(scene));
 export const rooms = new Set([18, 21, 24, 30, 100, 116, 117]);
 export function durationAt(i) {
   const scene = sites.get(i)?.scene;
@@ -428,6 +430,7 @@ function outskirts(w, i) {
 }
 export function prepareVisit(w, i) {
   w.pins = [];
+  if (movieFor(i) === films.concert) return;
   if(i===233) return interior(w,i);
   if (movieFor(i) === films.school)
     return campusVisit(w, sites.get(i), {pointerSign, bench, boardwalk, sites});

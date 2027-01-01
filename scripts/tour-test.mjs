@@ -32,7 +32,9 @@ const snapshot = () =>
 const media = () =>
   page.evaluate(() => {
     const get = (id) => document.getElementById(id);
-    const playing = ['track', 'nightTrack', 'ztTrack','sunTrack'].filter((id) => !get(id).paused);
+    const playing = Array.from(document.querySelectorAll('audio'))
+      .filter((track) => !track.paused)
+      .map((track) => track.id);
     return {
       times: playing.map((id) => get(id).currentTime),
       playing,
@@ -80,7 +82,9 @@ try {
   const initial = await snapshot();
   assert.equal(initial.where, 102);
   assert.equal(initial.fly, false);
-  assert.equal(sites.size, 76 + films.school.ids.length);
+  assert.equal(sites.size, 76 + films.school.ids.length + films.concert.ids.length);
+  assert.equal(films.concert.ids.length, 48);
+  assert(films.concert.ids.every((id) => sites.has(id)));
   assert.equal(films.midnight.ids.length, 46);
   assert(films.midnight.ids.every((id) => sites.has(id)));
   await shot('gate');
@@ -98,6 +102,10 @@ try {
   await press('r');
   assert.equal((await snapshot()).fly, false);
   await press('m');
+  await checkMap('midnight', 46);
+  await click('[data-park="concert"]');
+  await checkMap('concert', films.concert.ids.length);
+  await click('[data-park="midnight"]');
   await checkMap('midnight', 46);
   await shot('map');
   await click('[data-action=coaster]');

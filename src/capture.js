@@ -1,3 +1,5 @@
+import { shutter } from './live/shutter.js';
+import { liveCover } from './live/cover.js';
 import { schoolCover } from './school-cover.js';
 import { Film, films } from './film.js';
 import { makeProbe } from './sky/probe.js';
@@ -25,6 +27,11 @@ export function capture(canvas, params) {
     scenes: movie.places,
   };
   window.makeProbe = () => makeProbe(film.engine);
+  if (movie === films.live) window.cover = (opts) => liveCover(film, opts);
+  if (movie === films.live || movie === films.encore) {
+    let shoot;
+    window.expose = (time, fps) => (shoot ??= shutter(film))(time, fps);
+  }
   if (movie === films.sun) window.cover = (opts) => schoolCover(film, opts);
   window.render = (t) => {
     film.render(Math.max(0, Math.min(duration, t)));
