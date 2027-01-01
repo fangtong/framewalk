@@ -120,7 +120,7 @@ body.exploring #stage {
   height: 32px;
   filter: drop-shadow(0 1.5px 0 #13273788);
 }
-#roam :is(#switch-park, #switch-song) {
+#roam .world-link {
   height: 42px;
   padding: 0 15px;
   font-size: 14px;
@@ -128,10 +128,10 @@ body.exploring #stage {
   background: linear-gradient(125deg, #523270ee, #3d205ae8);
   border-color: #e2b7ff87;
 }
-:is(#switch-park, #switch-song) svg {
+.world-link svg {
   color: #ffe391;
 }
-#roam.dream #switch-park {
+#roam #switch-spring {
   background: linear-gradient(125deg, #184950e6, #173442d4);
   border-color: #8aceda99;
   color: #ccf9ff;
@@ -525,7 +525,7 @@ body.exploring #stage {
     width: 27px;
     height: 27px;
   }
-  #roam :is(#switch-park, #switch-song) {
+  #roam .world-link {
     padding: 0 11px;
     height: 37px;
     gap: 5px;
@@ -658,7 +658,7 @@ body.exploring #stage {
   #roam #interact {
     bottom: calc(var(--padBot) + 154px);
   }
-  #roam :is(#switch-park, #switch-song) {
+  #roam .world-link {
     height: 32px;
   }
   #roam #toast {
@@ -760,7 +760,7 @@ body.exploring #stage {
     transition: none;
   }
 }
-:is(#watch-full, #watch-here) {
+:is(#watch-full, #watch-here, #watch-encore) {
   height: 44px;
   padding: 0 15px;
   font-size: 14px;
@@ -817,7 +817,7 @@ body.exploring #stage {
   }
 }
 @media (max-width: 680px) {
-  :is(#watch-full, #watch-here) {
+  :is(#watch-full, #watch-here, #watch-encore) {
     height: 38px;
     padding: 0 11px;
     font-size: 13px;
@@ -1098,18 +1098,20 @@ body.exploring #stage {
   align-items: center;
   gap: 8px;
 }
-#roam #switch-song,
+#roam #switch-school,
 #roam.song #watch {
   color: #fff4cf;
   border-color: #ffdf918c;
   background: linear-gradient(122deg, #8a4230f5, #633036ed);
 }
-#roam.song #switch-park {
-  background: linear-gradient(125deg, #184950e6, #173442d4);
+#roam #switch-concert,
+#roam #watch-encore {
+  background: linear-gradient(125deg, #165577f5, #343179f5);
+  color: #edfbff;
+  border-color: #8be9ff91;
 }
-#roam.song #switch-song {
-  background: linear-gradient(125deg, #523270ee, #3d205ae8);
-  border-color: #e2b7ff87;
+#roam #switch-concert svg {
+  color: #95f4ee;
 }
 #roam.song #watch-here {
   color: #ffedbd;
@@ -1131,14 +1133,6 @@ body.exploring #stage {
     text-overflow: ellipsis;
     overflow: hidden;
   }
-  #roam .world-links {
-    gap: 5px;
-  }
-  #roam :is(#switch-park, #switch-song) {
-    padding: 0 10px;
-    gap: 5px;
-    font-size: 12px;
-  }
 }
 @media (max-width: 740px) {
   .visit-top {
@@ -1148,7 +1142,7 @@ body.exploring #stage {
   #roam #map-button strong {
     max-width: calc(100vw - 249px);
   }
-  #roam :is(#switch-park, #switch-song) {
+  #roam .world-link {
     height: 32px;
   }
 }
@@ -1175,7 +1169,7 @@ body.exploring #stage {
     padding: 7px clamp(4px,1.22vw,8px);
   }
   #park-tabs button {font-size:clamp(11px,3.39vw,13px)}
-  #roam.song :is(#watch, #watch-here) {
+  #roam.song :is(#watch, #watch-here, #watch-encore) {
     padding: 0 10px;
     font-size: 12px;
     height: 37px;
@@ -1189,7 +1183,7 @@ body.exploring #stage {
     width: 34px;
     height: 34px;
   }
-  #roam.song :is(#watch, #watch-here) {
+  #roam.song :is(#watch, #watch-here, #watch-encore) {
     padding: 0 8px;
   }
 }
@@ -1199,9 +1193,6 @@ body.exploring #stage {
   }
 }
 @media (max-height: 425px) and (orientation: landscape) {
-  .visit-top {
-    flex-direction: row;
-  }
   #roam .world-links svg {
     display: none;
   }
@@ -1225,15 +1216,23 @@ body.exploring #stage {
 .tabs [data-park='concert'][aria-pressed='true'] {
   background: #93efde;
 }
-@media (min-width:741px) and (max-width:944px) {
-  #roam[data-park-id="concert"] .world-links svg {display:none}
-  #roam[data-park-id="concert"] .world-links button {font-size:12px;padding:0 9px}
+/* Keep all destinations reachable alongside the map and camera controls. */
+@media (max-width: 980px) {
+  #roam .world-links button {
+    font-size: 12px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  #roam .world-links { gap: 5px; }
 }
-@media (max-width:740px) {
-  #roam #live-angle {height:32px;font-size:12px;padding:0 10px;gap:5px}
+@media (min-width: 741px) and (max-width: 905px), (max-width: 423px) {
+  #roam .world-links svg { display: none; }
 }
-@media (max-width:357px) {
-  #roam[data-park-id="concert"] .world-links svg {display:none}
+@media (max-width: 740px) {
+  #roam #live-angle { height: 32px; }
+}
+@media (max-width: 359px) {
+  #roam .world-links button { padding: 0 6px; }
 }
 #roam[data-park-id="concert"] #aim {
   display: none;

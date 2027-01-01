@@ -210,16 +210,21 @@ function bench(n, x, z, angle = 0) {
   for (let k = 0; k < 3; k++)
     g.box(0, 0.77 + 0.181 * k, -0.33 - 0.023 * k, 2.269, 0.156, 0.096, k % 2 ? 0xdb6739 : plank, -0.12);
 }
-export function pointerSign(w, x, z, title, action, angle = 0, theme = 0x19b596) {
-  const g = w.node(x, 0, z).rot(0, angle);
-  g.box(0, 1.14, 0, 0.143, 2.28, 0.153, bark)
+export function pointerSign(w, x, z, title, action, angle = 0, theme = 0x19b596, options = {}) {
+  const { lift = 0, postX = 0, radius } = options;
+  const g = w.node(x, lift, z).rot(0, angle);
+  g.box(postX, 1.14 - lift / 2, 0, 0.143, 2.28 + lift, 0.153, bark)
     .box(0, 1.591, 0, 1.952, 0.667, 0.166, bark)
     .box(0, 1.592, 0.082, 1.871, 0.568, 0.084, ivory)
     .box(0, 1.59, 0.131, 1.813, 0.507, 0.039, theme, 0, 0, 0, 0.48);
   label(g, title, 0, 1.586, 0.156, 1.611, 0.376, null, '#fffbe4');
-  star(g, 0, 2.23, 0, 0.51, 0xffc447, 0.96);
-  w.pins.push({ x, z, y: 1.64, action, title });
+  star(g, postX, 2.23, 0, 0.51, 0xffc447, 0.96);
+  w.pins.push({ x, z, y: 1.64, action, title, radius });
   return g;
+}
+function concertSign(w, x, z, angle, options) {
+  // Only offer the shortcut near its sign, clear of other nearby activities.
+  return pointerSign(w, x, z, films.concert.title, films.concert.home, angle, 0x244a98, { ...options, radius: 2 });
 }
 function overlooks(w) {
   const r = w.rand;
@@ -306,6 +311,7 @@ function plaza(w) {
   pointerSign(w, 6.854, 3.237, '去手心', 'palm', -0.233, 0xef6b37);
   pointerSign(w, -4.02, 7.968, '荒诞乐园', 'circus', 0.291, 0x693b99);
   pointerSign(w, 4.02, 7.968, '明天小学', 203, -0.291, 0xc46128);
+  concertSign(w, -6.52, 6.38, 0.42).size(0.92, 1, 1);
   // The central light trail leads across the whole jetty.
   for (let i = 0; i < 24; i++) {
     const z = 9.24 + 0.62 * i;
@@ -431,11 +437,14 @@ function outskirts(w, i) {
 export function prepareVisit(w, i) {
   w.pins = [];
   if (movieFor(i) === films.concert) return;
+  if (i === films.school.home) concertSign(w, 0, 16.18, PI);
   if(i===233) return interior(w,i);
   if (movieFor(i) === films.school)
     return campusVisit(w, sites.get(i), {pointerSign, bench, boardwalk, sites});
   if (i === 102) {
-    pointerSign(w, 3.722, 6.138, '明天小学', 203, -0.47, 0xb84e25);
+    // Keep the two signs behind them legible from the entrance.
+    concertSign(w, -3.35, 4.7, 0.47, { lift: 0.76, postX: -0.87 });
+    pointerSign(w, 3.35, 4.7, '明天小学', 203, -0.47, 0xb84e25, { lift: 0.76, postX: 0.87 });
     pointerSign(w, -4.692, 2.062, '丝绒舞台', 103, 0.35, 0x682778);
     pointerSign(w, 4.692, 2.062, '心愿广场', 17, -0.35, 0x344573);
     w.pins.push({ x: 0, z: -5.4, y: 1.78, title: '进入大帐篷', action: 103 });

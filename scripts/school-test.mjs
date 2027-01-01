@@ -71,7 +71,7 @@ try {
   await walk(102, [[3.21, 16.18]]);
   await walk(203, [[3.722, 6.138]]);
   await walk(17, [[-3.22, 16.18]]);
-  await click('#switch-song');
+  await click('#switch-school');
   await walk('plane', [[3.62, 6.88]]);
   assert.equal(await page.evaluate(() => tour.attached), 'plane');
   await page.waitForFunction(() => tour.position.y > 8);

@@ -17,13 +17,13 @@ try {
   const log = [];
   for (const id of ids) {
     const data = await page.evaluate(
-      ({ id, eye }) => {
+      ({ id, eye, concert }) => {
         const t = window.tour;
         t.enter(id);
         const p = t.position,
           start = p.clone(),
           city = t.city;
-        const signs = t.w.pins.filter((pin) => id >= 200 || pin.action === 203);
+        const signs = t.w.pins.filter((pin) => id >= 200 || pin.action === 203 || pin.action === concert);
         const blocked =
           t.fly || !city.canFly(p.x, p.y, p.z) || city.intersects(p.x, p.z, p.y - eye + 0.065, p.y + 0.044);
         const stride = 0.339,
@@ -75,7 +75,7 @@ try {
           })),
         };
       },
-      { id, eye: EYE }
+      { id, eye: EYE, concert: films.concert.home }
     );
     log.push(data);
   }
@@ -106,6 +106,9 @@ try {
   assert(log.find((s) => s.id === 17).signs.some((p) => p.action === 203));
   assert(log.find((s) => s.id === 102).signs.some((p) => p.action === 203));
   const gate = log.find((s) => s.id === 203);
+  for (const { home } of [films.spring, films.midnight, films.school]) {
+    assert(log.find((s) => s.id === home).signs.some((p) => p.action === films.concert.home && p.at));
+  }
   for (const k of [17, 102, 208, 233, 234, 238, 240, 'plane']) assert(gate.signs.some((p) => p.action === k));
   assert.deepEqual(
     bad.map((s) => s.id),

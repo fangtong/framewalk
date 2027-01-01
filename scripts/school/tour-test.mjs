@@ -70,19 +70,45 @@ try {
     window.firstCanvas = tour.canvas;
   });
   assert.equal(await id(), films.spring.home);
-  await click('#switch-song');
+  // Test the actual home shortcuts. The map can list a world even when
+  // the home toolbar has no way to get back to it.
+  const checkLinks = async (current) => {
+    assert.equal(await id(), current.home);
+    const links = await page.locator('.world-link:visible').evaluateAll((items) =>
+      items.map((item) => Number(item.dataset.dest))
+    );
+    assert.deepEqual(links, parks.filter((movie) => movie !== current).map((movie) => movie.home));
+    await checkFit();
+  };
+  await checkLinks(films.spring);
+  await click('#switch-concert');
+  for (const movie of parks.filter((park) => park !== films.concert)) {
+    await checkLinks(films.concert);
+    await click('#switch-' + movie.world);
+    await checkLinks(movie);
+    await click('#switch-concert');
+  }
+  await checkLinks(films.concert);
+  await click('#watch-encore');
+  assert.equal(await page.evaluate(() => playerFilm.movie.world), 'encore');
+  await key('v');
+  await click('#switch-spring');
+  await checkLinks(films.spring);
+  if (await page.evaluate(() => tour.music)) await key('b');
+  await click('#switch-school');
   assert.equal(await id(), films.school.home);
   assert.equal(await page.evaluate(() => tour.story), 'sun');
   await take('home');
   await key('m');
   assert.equal(await page.locator('[data-park]').count(), parks.length);
-  for (const film of [films.spring, films.midnight, films.school]) {
+  for (const film of parks) {
     await tab(film.world);
     const count = [...sites.keys()].filter((k) => movieFor(k) === film).length;
     assert.equal(await page.locator('#places [data-place]').count(), count);
     assert.equal(await page.locator('#places img').count(), count);
     await page.locator('#places img').evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
   }
+  await tab('school');
   const campusIDs = await page
     .locator('#places [data-place]')
     .evaluateAll((cards) => cards.map((b) => Number(b.dataset.place)));
@@ -146,13 +172,13 @@ try {
   await playing('sunTrack');
   assert.equal(await page.evaluate(() => playerFilm.movie.world), 'sun');
   await key('v');
-  await click('#switch-song');
+  await click('#switch-midnight');
   if (!recorded) await key('b');
   await playing('nightTrack');
   assert.equal(await id(), 102);
-  await click('#switch-park');
+  await click('#switch-spring');
   await playing('track');
-  await click('#switch-song');
+  await click('#switch-school');
   await playing('sunTrack');
   if (recorded) await key('b');
   assert(await page.evaluate(() => Array.from(document.querySelectorAll('audio')).every((a) => a.paused)));

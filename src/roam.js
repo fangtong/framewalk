@@ -1,5 +1,5 @@
 import { T, PI, sin, cos, abs, max, min, clip, mix } from './world.js';
-import { buildSet, movieFor, films } from './film.js';
+import { buildSet, movieFor, films, parks } from './film.js';
 import { City, EYE } from './collision.js';
 import { concertClock } from './live/clock.js';
 import { MAIN, sites, prepareVisit, durationAt } from './visit.js';
@@ -62,6 +62,18 @@ export class Tour {
     this.music = false;
     this.active = false;
     this.frame = this.frame.bind(this);
+    const template = $('world-link');
+    this.worldLinks = parks.map((target) => {
+      const button = template.content.firstElementChild.cloneNode(true);
+      button.id = 'switch-' + target.world;
+      button.dataset.dest = target.home;
+      button.querySelector('use').setAttribute('href', '#park-' + target.world);
+      button.querySelector('span').textContent = target === films.spring ? '心愿广场' : target.title;
+      button.title = '进入《' + target.title + '》';
+      button.onclick = () => this.enter(target.home);
+      template.before(button);
+      return { button, target };
+    });
     this.events();
   }
   enter(id, spot, resume, edition) {
@@ -83,6 +95,7 @@ export class Tour {
       this.site.pose = clip((films[this.story].setTime?.(resume.time) ?? resume.time) - this.offset - this.site.scene.start, 0, durationAt(id) - 0.0001);
     $('live-angle').hidden = !this.site.angles;
     $('watch-full').hidden = !night;
+    $('watch-encore').hidden = this.movie !== films.concert || id !== this.movie.home || !!resume;
     $('watch-here').hidden = !resume && (!timed || id === this.movie.home);
     $('watch-here').textContent = resume ? '接着看' : '从本场看';
     $('watch').querySelector('span').textContent = night ? '短版' : timed ? '看全片' : '看动画';
@@ -99,18 +112,7 @@ export class Tour {
     if (this.story === 'encore') this.movieTrack = $('encoreTrack');
     document.title = this.site.title + ' · ' + this.movie.title;
     $('place-name').textContent = this.site.title;
-    const first = this.movie === films.spring ? films.midnight : films.spring;
-    const second = timed ? films.midnight : films.school;
-    for (const [key, target] of [
-      ['switch-park', first],
-      ['switch-song', second],
-    ]) {
-      const btn = $(key);
-      btn.dataset.dest = target.home;
-      btn.querySelector('use').setAttribute('href', '#park-' + target.world);
-      btn.querySelector('span').textContent = target === films.spring ? '心愿广场' : target.title;
-      btn.title = target === films.school ? '太阳当空照 · 再听一遍' : '进入《' + target.title + '》';
-    }
+    for (const { button, target } of this.worldLinks) button.hidden = target === this.movie;
     $('touch-tips').hidden = false;
     $('toast').hidden = true;
     this.scale = 1;
@@ -862,9 +864,8 @@ export class Tour {
     $('live-angle').onclick = () => this.changeAngle();
     $('watch').onclick = () => this.watch(this.story === 'encore' ? 'live' : this.story);
     $('watch-full').onclick = () => this.watch('full');
+    $('watch-encore').onclick = () => this.watch('encore');
     $('watch-here').onclick = () => this.watchHere();
-    for (const key of ['switch-park', 'switch-song'])
-      $(key).onclick = () => this.enter(Number($(key).dataset.dest));
     $('map-button').onclick = () => this.openPanel('atlas');
     $('help-button').onclick = () => this.openPanel('guide');
     $('photo-button').onclick = () => this.photo();

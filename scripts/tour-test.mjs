@@ -127,7 +127,7 @@ try {
   await click('[data-action=nightCatch]');
   assert.equal((await snapshot()).where, 114);
   assert.ok(await page.evaluate(() => window.tour.pose() < 1.2));
-  await click('#switch-park');
+  await click('#switch-spring');
   assert.equal((await snapshot()).where, MAIN);
   await start('track');
   await click('#map-button');

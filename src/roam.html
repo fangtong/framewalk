@@ -14,24 +14,23 @@
       <strong id="place-name">心愿广场</strong>
       <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <div class="world-links">
+    <nav class="world-links" aria-label="切换作品">
     <svg width="0" height="0" style="display:none" aria-hidden="true">
       <symbol id="park-spring" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.78 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.78 7.78L12 21l8.8-8.62a5.5 5.5 0 0 0 0-7.78Z"/></symbol>
       <symbol id="park-midnight" viewBox="0 0 24 24"><path d="M3 18h18l-6-10H9ZM9 8l3-3 3 3M8 18l3-10m5 10L13 8M12 5V1l5 2-5 1M4 21h16"/></symbol>
       <symbol id="park-school" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></symbol>
+      <symbol id="park-concert" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M4 11a8 8 0 0 0 16 0M12 19v3M9 22h6M9 7h2m2 0h2"/></symbol>
     </svg>
     <button id="live-angle" class="glass" title="换机位（X）" hidden>
       <svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4M6 9h5"/></svg>换机位
     </button>
-    <button id="switch-park" class="glass" title="切换乐园">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
-      <span>荒诞乐园</span>
-    </button>
-    <button id="switch-song" class="glass" title="进入《太阳当空照》的场景">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
-      <span>太阳当空照</span>
-    </button>
-    </div>
+    <template id="world-link">
+      <button class="glass world-link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
+        <span></span>
+      </button>
+    </template>
+    </nav>
   </header>
   <aside class="visit-tools glass">
     <button id="roam-sound" title="开启音乐（B）" aria-label="开启音乐" aria-pressed="false">
@@ -63,6 +62,7 @@
     <button id="watch" class="glass" title="从头播放当前短片"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5 20 12 7 19.5z"/></svg><span>看动画</span></button>
     <button id="watch-here" class="glass" title="从当前场景看动画（V）" hidden>从本场看</button>
     <button id="watch-full" class="glass" title="播放完整歌曲 MV · 3 分 11 秒" hidden>完整版</button>
+    <button id="watch-encore" class="glass" title="播放 60 秒演唱会精华" hidden>精华 60 秒</button>
   </div>
   <div id="walk-tips" class="glass">
     <span><kbd>WASD</kbd> 移动</span><span><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="19" rx="6"/><path d="M12 6v3"/></svg>拖动环视</span>
@@ -82,7 +82,7 @@
     <button data-park="spring" aria-pressed="true">稳稳地接住你</button>
     <button data-park="midnight" aria-pressed="false">荒诞乐园</button>
     <button data-park="school" aria-pressed="false">太阳当空照</button>
-    <button data-park="concert" aria-pressed="false">跨年演唱会</button>
+    <button data-park="concert" aria-pressed="false" title="跨年演唱会">把明年唱给你</button>
   </div>
   <div id="shortcuts"></div>
   <div id="places" class="places"></div>
