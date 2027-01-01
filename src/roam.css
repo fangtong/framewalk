@@ -153,6 +153,18 @@ body.exploring #stage {
 #roam-sound[aria-pressed='true'] {
   color: var(--accent);
 }
+#music-prompt {
+  position: absolute;
+  right: var(--padX);
+  top: calc(var(--padTop) + 56px);
+  padding: 9px 15px;
+  color: #ffecae;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  #music-prompt { top: calc(var(--padTop) + 96px); }
+}
 #sound-slash {
   stroke-width: 2.35;
 }

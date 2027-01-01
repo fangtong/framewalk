@@ -93,7 +93,7 @@ try {
   await page.keyboard.press('f');
   assert.equal(await page.evaluate(() => window.tour.fly), false);
   await page.keyboard.press('r');
-  await page.keyboard.press('b');
+  if (!(await page.evaluate(() => tour.music))) await page.keyboard.press('b');
   await page.waitForFunction(() => !window.tour.track.paused && window.tour.track.currentTime > 150.15);
   assert(Math.abs((await status(page))[0] - 150.1) < 1.85);
   await page.keyboard.press('e');

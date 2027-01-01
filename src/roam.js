@@ -59,7 +59,7 @@ export class Tour {
     this.vel = new V();
     this.pad = new T.Vector2();
     this.pointers = new Map();
-    this.music = false;
+    this.music = true;
     this.active = false;
     this.frame = this.frame.bind(this);
     const template = $('world-link');
@@ -131,7 +131,7 @@ export class Tour {
     this.w.frame(this.site.pose, durationAt(id), this.baseClock());
     this.city = new City(this.w, this.site);
     this.home();
-    this.setMusic(this.music);
+    this.setMusic(this.music || !$('music-prompt').hidden);
     if (this.site.angles && this.track.hasAttribute('src') && !(resume && this.music)) {
       this.track.currentTime = resume?.time ?? films[this.story].startFor?.(id) ?? this.site.scene.start;
     }
@@ -162,6 +162,7 @@ export class Tour {
   }
   leave() {
     this.active = false;
+    $('music-prompt').hidden = true;
     this.closePanels();
     this.cancel();
     this.release();
@@ -700,6 +701,8 @@ export class Tour {
     }, 'image/png');
   }
   setMusic(on) {
+    const prompt = $('music-prompt');
+    prompt.hidden = true;
     const track =
       this.movie === films.midnight
         ? this.movieTrack === $('ztTrack')
@@ -719,8 +722,11 @@ export class Tour {
     track.loop = true;
     track.volume = 0.58;
     if (on)
-      track.play().catch(() => {
-        if (this.active && this.track === track) this.setMusic(false);
+      track.play().catch((error) => {
+        // A scene change or a manual pause can cancel a pending play().
+        if (!this.active || this.track !== track || !this.music || error.name === 'AbortError') return;
+        this.setMusic(false);
+        if (error.name === 'NotAllowedError') prompt.hidden = false;
       });
     else track.pause();
     this.music = on;
@@ -871,6 +877,11 @@ export class Tour {
     $('photo-button').onclick = () => this.photo();
     $('time-button').onclick = () => this.weatherCycle();
     $('roam-sound').onclick = () => this.setMusic(!this.music);
+    $('music-prompt').onclick = () => this.setMusic(true);
+    // Touch activation is available on release. Never undo a manual mute.
+    $('stage').addEventListener('pointerup', (e) => {
+      if (active() && !$('music-prompt').hidden && !e.target.closest('button')) this.setMusic(true);
+    });
     $('interact').onclick = () => this.cue && this.perform(this.cue.action);
     $('walk').onclick = () => this.setFly(false);
     $('fly').onclick = () => this.setFly(true);
@@ -909,6 +920,7 @@ export class Tour {
       }
       if (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight') return;
       if (moveKeys.has(e.code)) {
+        if (!$('music-prompt').hidden) this.setMusic(true);
         this.keys.add(e.code);
         e.preventDefault();
         this.traveled();

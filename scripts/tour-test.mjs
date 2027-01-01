@@ -88,7 +88,9 @@ try {
   assert.equal(films.midnight.ids.length, 46);
   assert(films.midnight.ids.every((id) => sites.has(id)));
   await shot('gate');
-  await press('b');
+  // A fresh browser may require a user gesture for audible playback.
+  await page.waitForFunction(() => !nightTrack.paused || !document.getElementById('music-prompt').hidden);
+  if (await page.isVisible('#music-prompt')) await click('#music-prompt');
   await start('nightTrack');
   await hold('w');
   assert.ok((await snapshot()).pos[2] < initial.pos[2] - 0.15);
