@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fangtong.github.io/framewalk/"><strong>▶ 在线试玩 · 进入心愿广场</strong></a><br>
+  <a href="https://fangtong.github.io/framewalk/"><strong>▶ 在线试玩 · 进入荒诞乐园</strong></a><br>
   <a href="#抖音作品">看成片</a> · <a href="#快速开始">离线体验</a> · <a href="#第一次游览">游览路线</a> · <a href="分镜听审/README.md">分镜听审</a> · <a href="#开发与测试">看源码</a>
 </p>
 
@@ -42,7 +42,7 @@ FrameWalk 用 Three.js 把 **4 部作品、159 个地点** 放进一张地图。
 
 **直接在线玩**　[打开 FrameWalk](https://fangtong.github.io/framewalk/)，或直接看[演唱会 60 秒精华](https://fangtong.github.io/framewalk/?film=encore)。首次打开会加载四个世界和配乐，请用支持 WebGL 2 的浏览器访问。
 
-**已有离线网页**　用支持 WebGL 2 的浏览器打开 `index.html`、`荒诞乐园.html`、`太阳当空照.html` 或 `把明年唱给你.html`。这些入口共用同一套布景、播放器和地图。只复制其中一份就能离线游览所有场景。
+**已有离线网页**　用支持 WebGL 2 的浏览器打开 `index.html`，默认进入《荒诞乐园》。也可以打开 `荒诞乐园.html`、`稳稳地接住你.html`、`太阳当空照.html` 或 `把明年唱给你.html`。这些入口共用同一套布景、播放器和地图。只复制其中一份就能离线游览所有场景。
 
 **直接看精华**　打开 `把明年唱给你-精华版.html` 会从导播间开始播放。手机竖着看是单独取景的 9∶16 版，横过来会换到同一时刻的 16∶9 机位。浏览器若限制自动播放，点一下播放键或声音按钮。
 
@@ -68,7 +68,7 @@ npm run build
   <img src="assets/places/402.webp" width="24%" alt="《把明年唱给你》演唱会的向日葵主舞台">
 </p>
 
-从 `index.html` 出发会先到《稳稳地接住你》的心愿广场。点顶部的作品名就能切换世界。也可以直接打开下面的离线网页。
+首页从《荒诞乐园》的午夜马戏团出发。点顶部的「心愿广场」就能去[《稳稳地接住你》](https://fangtong.github.io/framewalk/?place=17)，也可以直接打开下面的离线网页。
 
 | 想体验什么 | 打开文件 | 第一步 |
 | --- | --- | --- |

@@ -56,7 +56,8 @@ const dest = process.env.PREVIEW === '1' ? '.renders/' : '';
 if (dest) await mkdir(dest, { recursive: true });
 
 const entries = [
-  [films.spring, 'index', '稳稳地接住你'],
+  [films.midnight, 'index', '荒诞乐园'],
+  [films.spring, '稳稳地接住你', '稳稳地接住你'],
   [films.midnight, '荒诞乐园', '荒诞乐园'],
   [films.sun, '太阳当空照', '太阳当空照-轻量版'],
   [films.live, films.live.title, films.live.title + '-轻量版'],

@@ -9,7 +9,7 @@ import { sites } from '../src/visit.js';
 const folder = '.renders/school/';
 const base = process.env.PREVIEW === '1' ? '.renders/' : '';
 mkdirSync(folder, { recursive: true });
-const { page, browser, errors } = await openFilm(1280, 1, 'test=1');
+const { page, browser, errors } = await openFilm(1280, 1, 'test=1&place=' + films.spring.home);
 const active = () => page.evaluate(() => (tour.active ? tour.site.id : playerFilm.movie.world));
 const key = (k) => page.keyboard.press(k);
 const click = (s) => page.locator(s).click();

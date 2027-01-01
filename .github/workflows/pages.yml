@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - name: Build the shared entry point
         env:
-          ONLY_FILM: spring
+          ONLY_FILM: midnight
         run: |
           npm run build
           mkdir _site

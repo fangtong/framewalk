@@ -69,7 +69,6 @@ try {
     window.firstEngine = tour.engine;
     window.firstCanvas = tour.canvas;
   });
-  assert.equal(await id(), films.spring.home);
   // Test the actual home shortcuts. The map can list a world even when
   // the home toolbar has no way to get back to it.
   const checkLinks = async (current) => {
@@ -80,6 +79,8 @@ try {
     assert.deepEqual(links, parks.filter((movie) => movie !== current).map((movie) => movie.home));
     await checkFit();
   };
+  await checkLinks(films.midnight);
+  await click('#switch-spring');
   await checkLinks(films.spring);
   await click('#switch-concert');
   for (const movie of parks.filter((park) => park !== films.concert)) {
